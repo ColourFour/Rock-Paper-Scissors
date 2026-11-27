@@ -13,7 +13,8 @@ const server=http.createServer((req,res)=>{
  const base='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
  try{
- const page=await browser.newPage({viewport:{width:1280,height:800}});
+ const context=await browser.newContext({viewport:{width:1280,height:800}});
+ const page=await context.newPage();
  const errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));
  const results=[];
  for(const [family,id,math,diagram] of [['p1','caie-9709-2010-s-11-q01',4,false],['p3','caie-9709-2010-s-31-q01',1,false],['p4','caie-9709-2010-s-41-q01',1,false],['p5','caie-9709-2013-s-61-q01',2,false],['p1','caie-9709-2008-s-01-q05',0,true]]){
@@ -40,6 +41,42 @@ const server=http.createServer((req,res)=>{
  await page.locator('#part-ii').waitFor();assert.equal(new URL(page.url()).hash,'#part-ii');
  const files=JSON.parse(fs.readFileSync(path.join(root,'data/practice-v1/manifest.json')));
  const fam=JSON.parse(fs.readFileSync(path.join(root,'data/practice-v1',files.families.p1.file)));
+ const sharedId = 'caie-9709-2010-s-11-q06';
+ const openShared = async (target, topic) => {
+   await target.goto(base + '/p1/?' + new URLSearchParams({q: sharedId, topic}));
+   await target.locator('#question-card:visible').waitFor();
+   assert.equal(await target.locator('#topic-select').inputValue(), topic);
+   assert(await target.locator('#multitopic').isVisible());
+   assert.equal(await target.evaluate(() => state.current.uid), sharedId);
+ };
+ await openShared(page, 'integration');
+ const completion = page.locator('#mark-complete');
+ assert.equal(await completion.getAttribute('aria-pressed'), 'false');
+ const second = await page.context().newPage();
+ await openShared(second, 'differentiation');
+ await completion.click();
+ await second.waitForFunction(() => document.querySelector('#mark-complete').getAttribute('aria-pressed') === 'true');
+ await page.selectOption('#topic-select', 'differentiation');
+ assert.equal(await page.evaluate(() => state.current.uid), sharedId);
+ assert.equal(await completion.getAttribute('aria-pressed'), 'true');
+ const de = await page.evaluate(() => subtopicsFor(state.current));
+ assert(de.includes('Stationary points, classification and rates of change'));
+ assert(!de.includes('Reverse differentiation and constants'));
+ await page.selectOption('#subtopic-select', de[0]);
+ assert.equal(await page.evaluate(() => state.current.uid), sharedId);
+ await page.reload();
+ await page.locator('#question-card:visible').waitFor();
+ assert.equal(await completion.getAttribute('aria-pressed'), 'true');
+ await second.locator('#mark-complete').click();
+ await page.waitForFunction(() => document.querySelector('#mark-complete').getAttribute('aria-pressed') === 'false');
+ await page.locator('#check-solution').click();
+ assert.equal(await completion.getAttribute('aria-pressed'), 'false');
+ await openShared(page, 'integration');
+ assert.deepEqual(await page.evaluate(() => subtopicsFor(state.current)), ['Reverse differentiation and constants']);
+ await page.selectOption('#topic-select', 'all');
+ assert.equal(await page.evaluate(id => state.pool.filter(q => q.uid === id).length, sharedId), 1);
+ assert.equal(await page.evaluate(() => new Set(state.pool.map(q => q.uid)).size === state.pool.length), true);
+ await second.close();
  const held=fam.rows.find(row=>!row.schemeImage);
  await page.goto(base+'/p1/?q='+held.id);await page.locator('#question-card:visible').waitFor();
  assert(await page.locator('#check-solution').isDisabled());

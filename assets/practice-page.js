@@ -245,7 +245,16 @@ async function loadFirstJson(paths, optional = false) {
 }
 
 function normalizeQuestion(record) {
-  return {
+  // Only bind a legacy completion when the printed paper identity agrees with the legacy row.
+  const pdf = String(record.notes?.source_pdf || "").split("/").pop();
+  const source = /^9709_([msw])(\d{2})_qp_(\d{1,2})\.pdf$/i.exec(pdf);
+  const season = {m: "spring", s: "summer", w: "autumn"};
+  const number = String(record.question_number).padStart(2, "0");
+  const expected = source && source[3] + season[source[1]] + source[2] + "_q" + number;
+  const year = String(record.canonical_year_folder || "");
+  const completionId = source && /^\d{4}$/.test(year) && year.endsWith(source[2]) && expected === record.question_id && !window.PRACTICE_DATA_ROOT
+    ? ["caie", "9709", year, source[1], source[3], "q" + number].join("-") : null;
+  return {completionId,
     id: record.question_id,
     paper: record.paper,
     paperFamily: record.paper_family,
@@ -303,13 +312,22 @@ function topicsFor(question) {
 }
 
 function subtopicsFor(question) {
-  return question.subtopics?.length ? question.subtopics : ["Unclassified"];
+  if (!question.placements?.length) return question.subtopics?.length ? question.subtopics : ["Unclassified"];
+  const topic = elements.topicSelect.value;
+  const relevant = question.placements.filter(p => topic === "all" || p.topic === topic);
+  const labels = relevant.flatMap(p => p.skills.length ? p.skills.map(s => s.label) : ["Unclassified"]);
+  return [...new Set(labels)];
+}
+
+function fitsSubtopic(question, label) {
+  return subtopicsFor(question).includes(label) ||
+    (label === state.legacySubtopic && question.subtopics?.includes(label));
 }
 
 function questionsForSubtopicSelection() {
   const pool = questionsForPaperAndTopicSelection();
   const selected = elements.subtopicSelect?.value || "all";
-  return selected === "all" ? pool : pool.filter(q => subtopicsFor(q).includes(selected));
+  return selected === "all" ? pool : pool.filter(q => fitsSubtopic(q, selected));
 }
 
 function populateSubtopics() {
@@ -319,6 +337,13 @@ function populateSubtopics() {
   const previous = select.value;
   const pool = questionsForPaperAndTopicSelection();
   const counts = countBy(pool.flatMap(subtopicsFor), value => value);
+  // Previously shared question links can use an older skill name.
+  const legacy = queryFilters.get("subtopic");
+  state.legacySubtopic = null;
+  if (legacy && !counts.has(legacy) && !PracticeCatalog.isCanonicalSubtopic(legacy)) {
+    const count = pool.filter(q => q.subtopics?.includes(legacy)).length;
+    if (count) { counts.set(legacy, count); state.legacySubtopic = legacy; }
+  }
   select.replaceChildren();
   appendCountedOption(select, "all", "All subtopics", pool.length);
   for (const [label, count] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
@@ -364,7 +389,10 @@ function populateTopicSelect() {
   const previousValue = elements.topicSelect.value;
   const questions = questionsForPaperSelection();
   const topicCounts = countBy(questions.flatMap(topicsFor), value => value);
-  const topics = topicTaxonomyFor(family);
+  const topics = [...topicTaxonomyFor(family)];
+  for (const key of topicCounts.keys()) {
+    if (!topics.some(topic => topic.key === key)) topics.push({key, label: formatTopic(key)});
+  }
   elements.topicSelect.innerHTML = "";
   appendCountedOption(elements.topicSelect, "all", "All topics", questions.length);
   topics.forEach((topic) => {
@@ -450,14 +478,14 @@ function refreshDependentFilters({ resetTopic = false, resetMarks = false } = {}
   populateDifficultySelect();
 }
 
-function resetPool({ randomize = true, requestedId = null } = {}) {
+function resetPool({ randomize = true, requestedId = null, retainCurrent = false } = {}) {
   state.pool = questionsForSelection();
   if (randomize) {
     shuffle(state.pool);
   } else {
     state.pool.sort(compareQuestion);
   }
-  state.index = 0;
+  state.index = retainCurrent ? Math.max(0, state.pool.indexOf(state.current)) : 0;
   if (requestedId && state.catalog) {
     const index = state.pool.findIndex(q => q.uid === requestedId || q.id === requestedId);
     if (index < 0) {
@@ -531,15 +559,27 @@ function renderQuestion() {
     elements.currentDifficulty.textContent = `Difficulty: ${formatDifficultyGroup(difficultyGroupFor(question))}`;
   }
   if (state.catalog) {
-    const coverage = topicsFor(question).map(formatTopic).join(", ");
-    const skills = question.subtopics.join(", ") || "Unclassified";
-    elements.currentTopic.textContent = `Topic: ${coverage}${question.topicReview ? " (review flagged)" : ""} · Subtopic: ${skills}`;
+    const groups = question.placements || [];
+    const text = groups.map(group => {
+      const skills = group.skills.map(s => s.label + (s.parts.length ? " (" + s.parts.join(", ") + ")" : "") + (s.provisional ? " · provisional" : ""));
+      return formatTopic(group.topic) + " · " + (skills.join(", ") || "Subtopic under review");
+    });
+    elements.currentTopic.textContent = text.join(" | ") || topicsFor(question).map(formatTopic).join(", ");
+    document.querySelector("#multitopic").hidden = topicsFor(question).length < 2;
+    const review = question.taxonomyStatus;
+    if (review === "source_review_required") elements.currentTopic.textContent += " · Classification under review";
+    if (question.starTopic && topicsFor(question).length > 1 && elements.currentDifficulty) {
+      elements.currentDifficulty.textContent += " · " + formatTopic(question.starTopic);
+    }
     elements.questionTitle.textContent = `${question.paper} · Question ${question.questionNumber}`;
   }
+  refreshCompletion();
   markQuestionSeen(question);
 }
 
 function renderEmpty(message) {
+  refreshCompletion();
+  document.querySelector("#multitopic").hidden = true;
   setNavigationDisabled(true);
   elements.card.hidden = true;
   elements.status.hidden = false;
@@ -568,6 +608,45 @@ function setNavigationDisabled(disabled) {
   elements.randomQuestion.disabled = disabled;
   elements.nextQuestion.disabled = disabled;
 }
+
+const completionMemory = new Map();
+const completeButton = document.querySelector("#mark-complete");
+
+function completionKey() {
+  const uid = state.current?.uid || state.current?.completionId;
+  return uid ? "caie-math-review:completed:v1:" + uid : null;
+}
+
+function isComplete(key) {
+  if (completionMemory.has(key)) return completionMemory.get(key);
+  try { return localStorage.getItem(key) === "1"; }
+  catch { return false; }
+}
+
+function refreshCompletion() {
+  const key = completionKey();
+  completeButton.hidden = !key;
+  const done = !!key && isComplete(key);
+  completeButton.setAttribute("aria-pressed", String(done));
+  completeButton.textContent = done ? "Completed ✓" : "Mark complete";
+}
+
+completeButton.addEventListener("click", () => {
+  const key = completionKey();
+  if (!key) return;
+  const done = !isComplete(key);
+  try {
+    if (done) localStorage.setItem(key, "1");
+    else localStorage.removeItem(key);
+    completionMemory.delete(key);
+  } catch { completionMemory.set(key, done); }
+  refreshCompletion();
+});
+window.addEventListener("storage", event => {
+  if (event.key === null) completionMemory.clear();
+  else completionMemory.delete(event.key);
+  if (!event.key || event.key === completionKey()) refreshCompletion();
+});
 
 function seenStorageKey() {
   return `caie-math-review:seen:${family}:${localDateStamp()}`;
@@ -842,7 +921,7 @@ function defaultTopicFor(paperFamily = family) {
 }
 
 function formatTopic(topic) {
-  return topicLabels[topic] || String(topic || "Topic");
+  return topicLabels[topic] || (topic === "historical_vectors" ? "Vectors (historical)" : String(topic || "Topic"));
 }
 
 function marksGroupFor(question) {
@@ -952,7 +1031,7 @@ function normalizeInitialTopic(value) {
     return "all";
   }
   const aliases = topicAliases[family] || {};
-  return aliases[normalizeKey(value)] || "all";
+  return aliases[normalizeKey(value)] || ([...elements.topicSelect.options].some(o => o.value === value) ? value : "all");
 }
 
 function normalizeInitialMarks(value) {
@@ -1095,13 +1174,13 @@ elements.paperSelect.addEventListener("change", () => {
 });
 elements.subtopicSelect?.addEventListener("change", () => {
   refreshDependentFilters({ resetMarks: true });
-  resetPool({ randomize: false });
+  resetPool({ randomize: false, retainCurrent: true });
 });
 elements.topicSelect.addEventListener("change", () => {
   if (elements.subtopicSelect) elements.subtopicSelect.value = "all";
   syncAllSelectCountLabels();
   refreshDependentFilters({ resetMarks: true });
-  resetPool({ randomize: false });
+  resetPool({ randomize: false, retainCurrent: true });
 });
 elements.marksSelect.addEventListener("change", () => {
   syncAllSelectCountLabels();

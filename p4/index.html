@@ -36,6 +36,7 @@
       <section class="meta" aria-label="Current question details">
         <span class="pill" id="current-paper">Paper: ...</span>
         <span class="pill" id="current-question">Question: ...</span>
+        <span class="pill" id="multitopic" hidden>Multitopic</span>
         <span class="pill" id="current-topic">Topic: ...</span>
         <span class="pill" id="current-marks">Marks: ...</span>
         <span class="pill" id="current-difficulty">Difficulty: ...</span>
@@ -49,6 +50,7 @@
         <div id="question-card" hidden>
           <div class="viewer-head">
             <h1 id="question-title">Question</h1>
+            <button class="secondary" id="mark-complete" type="button" aria-pressed="false" hidden>Mark complete</button>
             <button class="primary" id="check-solution" type="button">Check solution</button>
           </div>
           <div id="question-text" class="transcription" hidden></div>

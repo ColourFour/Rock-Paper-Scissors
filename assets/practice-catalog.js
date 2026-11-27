@@ -11,18 +11,27 @@ window.PracticeCatalog = (() => {
     return res.json();
   }
 
+  let canonicalSubtopics = new Set();
+
   async function load(family) {
     const manifest = await json("manifest.json", true);
     if (!manifest) return null;
     if (manifest.schema !== "caie.practice-site.v1") throw new Error("Unsupported practice catalogue");
     const data = await json(manifest.families[family].file);
     paperFiles = data.details;
+    canonicalSubtopics = new Set(Object.values(data.subtopicLabels || {}));
     const course = {p1: "p1", p3: "p3", p4: "m1", p5: "s1"}[family];
     const alias = topic => topicAliases[family]?.[`9709_${course}_topic_${topic}`] || topic;
     return data.rows.map(row => ({
       uid: row.id, id: row.legacy, paperFamily: family, paper: row.paper,
       questionNumber: row.n, marks: row.marks, stars: row.stars,
       topic: alias(row.topic), coverage: [...new Set([row.topic, ...row.coverage].map(alias))],
+      placements: Object.entries(row.placements || {}).map(([topic, skills]) => ({
+        topic: alias(topic), skills: Object.entries(skills).map(([id, parts]) => ({
+          id, label: data.subtopicLabels[id], parts, provisional: row.provisionalSkills?.includes(id)
+        }))
+      })),
+      taxonomyStatus: row.taxonomyStatus, starTopic: row.starTopic && alias(row.starTopic),
       subtopics: row.subtopics, topicReview: row.topicReview, hasText: row.hasText,
       hasSchemeText: row.hasSchemeText, questionImage: imageUrl(row.questionImage),
       markSchemeImage: row.schemeImage ? imageUrl(row.schemeImage) : null,
@@ -133,5 +142,5 @@ window.PracticeCatalog = (() => {
       transcript.hidden = false;
     } catch { /* The checked scan is independently available. */ }
   }
-  return {load, render, solution};
+  return {load, render, solution, isCanonicalSubtopic: label => canonicalSubtopics.has(label)};
 })();

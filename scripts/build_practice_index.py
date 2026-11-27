@@ -195,6 +195,12 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
     facets = ([reviewed] if reviewed else []) + [
         f"Suggested · {n}" for n in candidates if n != reviewed
     ]
+    taxonomy = rec.get("practice_taxonomy", {})
+    topics = taxonomy.get("topics", [])
+    placements = {
+        t["id"]: {v["id"]: [p.rsplit("/", 1)[1] for p in v["part_ids"]] for v in t["subtopics"]}
+        for t in topics
+    }
     difficulty = rec["difficulty"]
     packet = rec["packet"].get("packet_difficulty", {})
     stars = (
@@ -207,8 +213,12 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
         "legacy": key,
         "paper": old["paper"],
         "n": rec["question"],
-        "topic": rec["topic"] or "unclassified",
-        "coverage": rec["coverage"],
+        "topic": next(iter(placements), rec["topic"] or "unclassified"),
+        "coverage": list(placements) or rec["coverage"],
+        "placements": placements,
+        "provisionalSkills": [s["id"] for t in topics for s in t["subtopics"] if s["basis"] in {"Q", "A"}],
+        "taxonomyStatus": taxonomy.get("status", "source_review_required"),
+        "starTopic": rec["topic"] if stars else None,
         "subtopics": facets,
         "topicReview": rec["route"].get("review_required", True),
         "marks": rec["marks"],
@@ -249,6 +259,7 @@ def build(catalog, site, check, audit_file=None):
     held = audit_holds(site)
     out = site / "data/practice-v1"
     report, family_rows, paper_details = Counter(), defaultdict(list), defaultdict(dict)
+    subtopic_labels = defaultdict(dict)
     dispositions, scheme_statuses, used, ids = {}, {}, set(), set()
     for entry in man["papers"].values():
         data = (catalog / entry["file"]).read_bytes()
@@ -281,6 +292,14 @@ def build(catalog, site, check, audit_file=None):
                         raise ValueError(f"Public asset claimed twice: {key}")
                     used.add(key)
                     family_rows[rec["family"]].append(row)
+                    for t in rec.get("practice_taxonomy", {}).get("topics", []):
+                        for sub in t["subtopics"]:
+                            labels = subtopic_labels[rec["family"]]
+                            if labels.setdefault(sub["id"], sub["label"]) != sub["label"]:
+                                raise ValueError(f"Inconsistent subtopic {sub['id']}")
+                    report["reviewed_multi_topic"] += len(row["placements"]) > 1
+                    report["with_assigned_subtopic"] += any(row["placements"].values())
+                    report["taxonomy/" + row["taxonomyStatus"]] += 1
                     if detail:
                         paper_details[old["paper"]][uid] = detail
                     scheme_statuses[uid] = row["schemeStatus"]
@@ -316,7 +335,7 @@ def build(catalog, site, check, audit_file=None):
                     out, f"details/{paper}", paper_details[paper], check
                 )
         manifest["families"][family] = shard(
-            out, family, {"rows": rows, "details": details}, check
+            out, family, {"rows": rows, "details": details, "subtopicLabels": subtopic_labels[family]}, check
         )
         manifest["families"][family].update(
             count=len(rows),

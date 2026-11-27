@@ -292,3 +292,9 @@ summary { cursor: pointer; color: var(--green-dark); }
 }
 
 .part-link { color: var(--green-dark); font-size: .8em; }
+
+#mark-complete[aria-pressed="true"], #multitopic {
+  color: var(--green-dark);
+  border-color: var(--green-dark);
+}
+.viewer-head h1 { flex: 1; }
