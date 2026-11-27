@@ -561,7 +561,7 @@ function renderQuestion() {
   if (state.catalog) {
     const groups = question.placements || [];
     const text = groups.map(group => {
-      const skills = group.skills.map(s => s.label + (s.parts.length ? " (" + s.parts.join(", ") + ")" : "") + (s.provisional ? " · provisional" : ""));
+      const skills = group.skills.map(s => s.label + (s.role ? " · " + s.role : "") + (s.parts.length ? " (" + s.parts.join(", ") + ")" : "") + (s.provisional ? " · provisional" : ""));
       return formatTopic(group.topic) + " · " + (skills.join(", ") || "Subtopic under review");
     });
     elements.currentTopic.textContent = text.join(" | ") || topicsFor(question).map(formatTopic).join(", ");
@@ -570,6 +570,10 @@ function renderQuestion() {
     if (review === "source_review_required") elements.currentTopic.textContent += " · Classification under review";
     if (question.starTopic && topicsFor(question).length > 1 && elements.currentDifficulty) {
       elements.currentDifficulty.textContent += " · " + formatTopic(question.starTopic);
+    }
+    if (question.wholeQuestionStars && elements.currentDifficulty) {
+      elements.currentDifficulty.textContent += " · Whole-question estimate " + question.wholeQuestionStars + "/5";
+      elements.currentDifficulty.title = "Teaching estimate for a student who has practised the syllabus.";
     }
     elements.questionTitle.textContent = `${question.paper} · Question ${question.questionNumber}`;
   }

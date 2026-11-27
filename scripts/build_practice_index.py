@@ -155,15 +155,20 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
     }
     text = rec["text"]
     public_text = old.get("question_text") or ""
+    text_review = rec.get("transcription_review", {})
+    compared_scan = bool(
+        hashes[0] and hashes[0] == text_review.get("compared_site_scan_sha256")
+    )
     reusable = (
-        inspected
+        compared_scan
+        or inspected
         or same_q
         or (
             " ".join(text.split()) == " ".join(public_text.split())
             and bool(public_text)
         )
     )
-    display = bool(reusable and rec["text_status"] != "needs_review" and text)
+    display = bool(reusable and rec["text_status"] == "verified_transcription" and text)
     # A readable source may still contain unsupported layout notation.
     remaining = text
     for expr in rec.get("math", []):
@@ -179,6 +184,7 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
             parts=rec["parts"],
             visual=rec["visual_required"],
             status=rec["text_status"],
+            scanNote=text_review.get("site_scan_note") if compared_scan else None,
         )
     ms_text = scheme.get("text")
     if paired and ms_text and ms_text == old.get("mark_scheme_text"):
@@ -198,9 +204,13 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
     taxonomy = rec.get("practice_taxonomy", {})
     topics = taxonomy.get("topics", [])
     placements = {
-        t["id"]: {v["id"]: [p.rsplit("/", 1)[1] for p in v["part_ids"]] for v in t["subtopics"]}
+        t["id"]: {
+            v["id"]: [p.rsplit("/", 1)[1] for p in v["part_ids"]]
+            for v in t["subtopics"]
+        }
         for t in topics
     }
+    roles = rec.get("solution_roles", {})
     difficulty = rec["difficulty"]
     packet = rec["packet"].get("packet_difficulty", {})
     stars = (
@@ -216,7 +226,15 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
         "topic": next(iter(placements), rec["topic"] or "unclassified"),
         "coverage": list(placements) or rec["coverage"],
         "placements": placements,
-        "provisionalSkills": [s["id"] for t in topics for s in t["subtopics"] if s["basis"] in {"Q", "A"}],
+        "provisionalSkills": [
+            s["id"] for t in topics for s in t["subtopics"] if s["basis"] in {"Q", "A"}
+        ],
+        "principalSkill": roles.get("principal"),
+        "coPrincipalSkills": roles.get("co_principal", []),
+        "wholeQuestionStars": difficulty.get("stars")
+        if difficulty["status"] == "assessed"
+        else None,
+        "supportingSkills": roles.get("supporting", []),
         "taxonomyStatus": taxonomy.get("status", "source_review_required"),
         "starTopic": rec["topic"] if stars else None,
         "subtopics": facets,
@@ -295,7 +313,10 @@ def build(catalog, site, check, audit_file=None):
                     for t in rec.get("practice_taxonomy", {}).get("topics", []):
                         for sub in t["subtopics"]:
                             labels = subtopic_labels[rec["family"]]
-                            if labels.setdefault(sub["id"], sub["label"]) != sub["label"]:
+                            if (
+                                labels.setdefault(sub["id"], sub["label"])
+                                != sub["label"]
+                            ):
                                 raise ValueError(f"Inconsistent subtopic {sub['id']}")
                     report["reviewed_multi_topic"] += len(row["placements"]) > 1
                     report["with_assigned_subtopic"] += any(row["placements"].values())
@@ -335,7 +356,14 @@ def build(catalog, site, check, audit_file=None):
                     out, f"details/{paper}", paper_details[paper], check
                 )
         manifest["families"][family] = shard(
-            out, family, {"rows": rows, "details": details, "subtopicLabels": subtopic_labels[family]}, check
+            out,
+            family,
+            {
+                "rows": rows,
+                "details": details,
+                "subtopicLabels": subtopic_labels[family],
+            },
+            check,
         )
         manifest["families"][family].update(
             count=len(rows),

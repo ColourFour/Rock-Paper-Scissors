@@ -98,6 +98,12 @@ const server=http.createServer((req,res)=>{
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.goto(base+'/p1/?difficulty=hard');await page.locator('#question-card:visible').waitFor();
  assert.equal(await page.locator('#difficulty-select').inputValue(),'hard');
+ await page.goto(base+'/p3/?q=caie-9709-2024-w-32-q01');
+ await page.locator('#question-text math msup mfrac').waitFor();
+ assert((await page.locator('#current-difficulty').textContent()).includes('Whole-question estimate'));
+ await page.goto(base+'/p5/?q=caie-9709-2020-w-51-q01');
+ await page.locator('#question-text:visible').waitFor();
+ assert((await page.locator('#question-text').textContent()).includes('∩'));
  await page.goto(base+'/p1/?q=unknown');await page.getByText('This question is unavailable',{exact:false}).waitFor();
  assert.equal(errors.length,0,errors.join('\n'));console.log(JSON.stringify(results));
  }finally{await browser.close();}

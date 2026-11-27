@@ -28,10 +28,12 @@ window.PracticeCatalog = (() => {
       topic: alias(row.topic), coverage: [...new Set([row.topic, ...row.coverage].map(alias))],
       placements: Object.entries(row.placements || {}).map(([topic, skills]) => ({
         topic: alias(topic), skills: Object.entries(skills).map(([id, parts]) => ({
-          id, label: data.subtopicLabels[id], parts, provisional: row.provisionalSkills?.includes(id)
+          id, label: data.subtopicLabels[id], parts,
+          role: id === row.principalSkill ? "principal" : row.coPrincipalSkills?.includes(id) ? "joint principal" : row.supportingSkills?.includes(id) ? "supporting" : null,
+          provisional: row.provisionalSkills?.includes(id)
         }))
       })),
-      taxonomyStatus: row.taxonomyStatus, starTopic: row.starTopic && alias(row.starTopic),
+      wholeQuestionStars: row.wholeQuestionStars, taxonomyStatus: row.taxonomyStatus, starTopic: row.starTopic && alias(row.starTopic),
       subtopics: row.subtopics, topicReview: row.topicReview, hasText: row.hasText,
       hasSchemeText: row.hasSchemeText, questionImage: imageUrl(row.questionImage),
       markSchemeImage: row.schemeImage ? imageUrl(row.schemeImage) : null,
@@ -47,7 +49,7 @@ window.PracticeCatalog = (() => {
   }
 
   const ns = "http://www.w3.org/1998/Math/MathML";
-  const tags = new Set(["mi", "mn", "mo", "mrow", "msup", "mfrac"]);
+  const tags = new Set(["mi", "mn", "mo", "mrow", "msup", "mfrac", "msqrt"]);
   function mathNode([tag, ...children]) {
     if (!tags.has(tag)) throw new Error("Unsupported math element");
     const node = document.createElementNS(ns, tag);
@@ -75,6 +77,11 @@ window.PracticeCatalog = (() => {
   }
 
   function showText(el, data) {
+    if (data.scanNote) {
+      const note = document.createElement("p");
+      note.textContent = data.scanNote;
+      el.append(note);
+    }
     const chars = Array.from(data.text);
     const offsets = data.parts.every(part => part.range) ? data.parts.map(part => part.range[0]) : [];
     const boundaries = [...new Set([0, ...offsets, chars.length])];
