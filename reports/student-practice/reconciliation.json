@@ -1,0 +1,26 @@
+{
+  "standards": 2902,
+  "phaseOne": 2794,
+  "overlapBefore": 2329,
+  "candidate": 2904,
+  "restored": [
+    "11summer21_q03",
+    "12spring25_q07"
+  ],
+  "phaseOnlyOutsideCandidate": {
+    "outside_current_packets": 62,
+    "ambiguous_published_question_pixels": 396,
+    "published_question_crop_hold": 5
+  },
+  "unchangedAcrossPriorIds": [
+    "id",
+    "marks",
+    "questionImage",
+    "schemeImage",
+    "schemeStatus",
+    "placements",
+    "stars",
+    "wholeQuestionStars"
+  ],
+  "lostVerifiedTranscripts": 0
+}

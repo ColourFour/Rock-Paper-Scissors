@@ -10,6 +10,9 @@ from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
 
+from practice_review import apply, bind
+from reader_index import compact
+
 FAMILIES = ("p1", "p3", "p4", "p5")
 SEASONS = {
     "s": ("summer", "June"),
@@ -231,6 +234,8 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
         ],
         "principalSkill": roles.get("principal"),
         "coPrincipalSkills": roles.get("co_principal", []),
+        "courseScore": difficulty.get("difficulty_score") if difficulty["status"] == "assessed" else None,
+        "packetRank": packet.get("rank_easiest_first") if stars else None,
         "wholeQuestionStars": difficulty.get("stars")
         if difficulty["status"] == "assessed"
         else None,
@@ -250,7 +255,9 @@ def project(rec, old, hashes, held, duplicates, legacy_reviews, names):
     return row, details, "included"
 
 
-def build(catalog, site, check, audit_file=None):
+def build(catalog, site, check, audit_file=None, reviews_file=None):
+    reviews = read(reviews_file)["records"] if reviews_file else {}
+    applied = set()
     man = read(catalog / "manifest.json")
     if man["schema"] != "exam_bank.practice_catalog.v1":
         raise ValueError("Unsupported private catalogue")
@@ -296,16 +303,23 @@ def build(catalog, site, check, audit_file=None):
             elif not old or not hashes[key][0]:
                 reason = "no_published_question"
             else:
+                review = reviews.get(key)
+                pair = hashes[key]
+                if review:
+                    old, pair = bind(review, rec, old, pair, root)
                 row, detail, reason = project(
                     rec,
                     old,
-                    hashes[key],
+                    pair,
                     held,
                     duplicates,
                     legacy_reviews,
                     man["skill_names"],
                 )
                 if row:
+                    if review:
+                        apply(review, old, row, detail, root, out, save, check)
+                        applied.add(key)
                     if key in used:
                         raise ValueError(f"Public asset claimed twice: {key}")
                     used.add(key)
@@ -336,6 +350,8 @@ def build(catalog, site, check, audit_file=None):
                     report["packet_stars"] += row["stars"] is not None
             dispositions[uid] = reason
             report[reason] += 1
+    if set(reviews) != applied:
+        raise ValueError(f"Unapplied reviews: {set(reviews) - applied}")
     if len(ids) != man["count"]:
         raise ValueError("Private record count mismatch")
     report["legacy_rows"] = len(public)
@@ -374,6 +390,17 @@ def build(catalog, site, check, audit_file=None):
                 "p5": "Probability & Statistics 1",
             }[family],
         )
+        reader = shard(out, "reader-" + family, {
+            "rows": [compact(r, family) for r in rows],
+            "subtopicLabels": subtopic_labels[family],
+            "details": {paper: entry["file"] for paper, entry in details.items()},
+        }, check)
+        page = site / family / "index.html"
+        html = page.read_text()
+        hint = '<link id="reader-index" rel="preload" as="fetch" crossorigin href="../data/practice-v1/' + reader["file"] + '">'
+        html = re.sub(r' *<link\s+id="reader-index"[^>]+>\n', '', html)
+        html = html.replace("  </head>", "    " + hint + "\n  </head>")
+        save(page, html.encode(), check)
     save(out / "manifest.json", encode(manifest), check)
     if audit_file:
         save(
@@ -401,5 +428,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--audit", type=Path, help="Optional private row-level migration audit"
     )
+    parser.add_argument("--reviews", type=Path, default=Path(__file__).resolve().parents[2] / "exam-bank-pipeline/data/review/canonical/practice_index/standards/practice_pilot.json")
     args = parser.parse_args()
-    build(args.catalog, args.site, args.check, args.audit)
+    build(args.catalog, args.site, args.check, args.audit, args.reviews)

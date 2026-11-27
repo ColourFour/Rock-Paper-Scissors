@@ -21,13 +21,14 @@ const server=http.createServer((req,res)=>{
  requests.length=0; const begin=Date.now();await page.goto(base+'/'+family+'/?q='+id);
  await page.locator('#question-text:visible').waitFor({timeout:5500});
  assert.equal(await page.locator('#question-text math').count(),math);
- assert.equal(await page.locator('#question-scan').isVisible(),diagram);
+ assert.equal(await page.locator('#reviewed-figure').isVisible(),diagram);
  assert(!requests.some(url=>url.includes('question_bank.json')||url.includes('/mark_scheme/')));
  assert(page.url().includes(id));assert(!await page.locator('#check-solution').isDisabled());
- if(!diagram){await page.locator('#original-scan summary').click();}
+ await page.locator('#original-scan summary').click();
  await page.waitForFunction(()=>document.querySelector('#question-image').naturalWidth>0);
  await page.locator('#check-solution').click();
  await page.waitForFunction(()=>document.querySelector('#solution-image').naturalWidth>0);
+ await page.locator('.more summary').click();
  if (family === 'p4') {
    await page.selectOption('#topic-select','energy_work_power');
    assert.equal(await page.locator('#topic-select').inputValue(),'energy_work_power');
@@ -46,6 +47,7 @@ const server=http.createServer((req,res)=>{
    await target.goto(base + '/p1/?' + new URLSearchParams({q: sharedId, topic}));
    await target.locator('#question-card:visible').waitFor();
    assert.equal(await target.locator('#topic-select').inputValue(), topic);
+   await target.locator('.more summary').click();
    assert(await target.locator('#multitopic').isVisible());
    assert.equal(await target.evaluate(() => state.current.uid), sharedId);
  };
@@ -97,10 +99,10 @@ const server=http.createServer((req,res)=>{
  await page.setViewportSize({width:390,height:844});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.goto(base+'/p1/?difficulty=hard');await page.locator('#question-card:visible').waitFor();
- assert.equal(await page.locator('#difficulty-select').inputValue(),'hard');
+ assert.equal(await page.locator('#difficulty-select').inputValue(),'all');
  await page.goto(base+'/p3/?q=caie-9709-2024-w-32-q01');
  await page.locator('#question-text math msup mfrac').waitFor();
- assert((await page.locator('#current-difficulty').textContent()).includes('Whole-question estimate'));
+ assert((await page.locator('#current-difficulty').textContent()).includes('Course estimate'));
  await page.goto(base+'/p5/?q=caie-9709-2020-w-51-q01');
  await page.locator('#question-text:visible').waitFor();
  assert((await page.locator('#question-text').textContent()).includes('∩'));

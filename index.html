@@ -1,230 +1,118 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="home">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#193e36" />
+    <meta
+      name="description"
+      content="Practise Cambridge 9709 Mathematics by topic. Try a past-paper question, then open its matching mark scheme."
+    />
     <title>CAIE Math Review</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --cream: #fbf4e5;
-        --ink: #151711;
-        --muted: #696452;
-        --green: #0d695f;
-        --green-dark: #083f3a;
-        --orange: #de8b2c;
-        --blue: #245c87;
-        --card: rgba(255, 253, 246, 0.84);
-        --line: rgba(35, 30, 21, 0.14);
-        --shadow: 0 24px 80px rgba(48, 35, 18, 0.16);
-      }
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23193e36'/%3E%3Ctext x='7' y='30' font-size='30' fill='white'%3Eπ%3C/text%3E%3C/svg%3E"
+    />
 
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background:
-          radial-gradient(circle at 12% 10%, rgba(222, 139, 44, 0.24), transparent 28rem),
-          radial-gradient(circle at 86% 20%, rgba(36, 92, 135, 0.18), transparent 30rem),
-          linear-gradient(135deg, #f4e5cc 0%, var(--cream) 48%, #edf4e9 100%);
-        color: var(--ink);
-        font-family: "Avenir Next", "Gill Sans", "Trebuchet MS", sans-serif;
-      }
-
-      body::before {
-        position: fixed;
-        inset: 0;
-        content: "";
-        pointer-events: none;
-        background-image: linear-gradient(rgba(21, 23, 17, 0.04) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(21, 23, 17, 0.04) 1px, transparent 1px);
-        background-size: 34px 34px;
-        mask-image: linear-gradient(to bottom, black, transparent 82%);
-      }
-
-      .shell {
-        width: min(1120px, calc(100% - 32px));
-        margin: 0 auto;
-        padding: 40px 0 56px;
-      }
-
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.75fr);
-        gap: 28px;
-        align-items: center;
-      }
-
-      .eyebrow {
-        margin: 0 0 10px;
-        color: var(--green-dark);
-        font-size: 13px;
-        font-weight: 900;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        margin: 0;
-        font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-        font-size: clamp(50px, 9vw, 104px);
-        line-height: 0.9;
-        letter-spacing: -0.06em;
-      }
-
-      .intro {
-        max-width: 680px;
-        margin: 20px 0 0;
-        color: var(--muted);
-        font-size: clamp(18px, 2.3vw, 23px);
-        line-height: 1.45;
-      }
-
-      .art {
-        border: 1px solid var(--line);
-        border-radius: 36px;
-        background: var(--card);
-        box-shadow: var(--shadow);
-        padding: 24px;
-        backdrop-filter: blur(14px);
-      }
-
-      .art svg {
-        display: block;
-        width: 100%;
-        height: auto;
-      }
-
-      .art img {
-        display: block;
-        width: 100%;
-        height: auto;
-        border-radius: 24px;
-      }
-
-      .cards {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 16px;
-        margin-top: 30px;
-      }
-
-      .card {
-        min-height: 170px;
-        border: 1px solid var(--line);
-        border-radius: 28px;
-        background: var(--card);
-        color: var(--ink);
-        box-shadow: var(--shadow);
-        padding: 22px;
-        text-decoration: none;
-        transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
-      }
-
-      .card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(13, 105, 95, 0.38);
-        background: #fffdf6;
-      }
-
-      .code {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 50px;
-        border-radius: 999px;
-        background: rgba(13, 105, 95, 0.12);
-        color: var(--green-dark);
-        padding: 7px 12px;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      .card h2 {
-        margin: 22px 0 8px;
-        font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-        font-size: 30px;
-        line-height: 1;
-        letter-spacing: -0.035em;
-      }
-
-      .card p {
-        margin: 0;
-        color: var(--muted);
-        line-height: 1.4;
-      }
-
-      .status {
-        display: block;
-        margin-top: 18px;
-        color: var(--green-dark);
-        font-size: 13px;
-        font-weight: 900;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-
-      @media (max-width: 880px) {
-        .hero,
-        .cards {
-          grid-template-columns: 1fr;
-        }
-
-        .art {
-          order: -1;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="./assets/practice-home.css" />
   </head>
   <body>
-    <main class="shell">
-      <section class="hero">
-        <div>
-          <p class="eyebrow">CAIE 9709 practice</p>
-          <h1>CAIE Math Review</h1>
-          <p class="intro">Pick a paper, try one question at a time, then reveal the mark scheme when you are ready. Keep it simple: attempt first, check after.</p>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="mast wrap">
+        <a class="brand" href="./"
+          ><span class="logo" aria-hidden="true"
+            ><i></i><i></i><i></i><i></i></span
+          >CAIE Math Review</a
+        >
+        <nav aria-label="Main">
+          <a href="#topics">Choose a course</a
+          ><a href="./proof-court/"
+            >Court of Proof <span aria-hidden="true">↗</span></a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <p class="overline">
+            <span class="rule"></span> Cambridge Mathematics · 9709
+          </p>
+          <h1 id="hero-heading">Maths <em>practice.</em></h1>
+          <p class="intro">
+            Choose your course to start with a foundation question. Change level
+            or explore a topic as you go.
+          </p>
+          <a class="primary" href="#topics"
+            >Choose a course <span aria-hidden="true">↓</span></a
+          >
         </div>
-        <div class="art" aria-label="Encouraging maths illustration">
-          <img src="assets/caie-math-review-hero.png" alt="Friendly math illustration saying You've got this">
+        <div class="art">
+          <img
+            src="./assets/hero-480.webp"
+            srcset="./assets/hero-480.webp 480w, ./assets/hero-850.webp 850w"
+            sizes="(max-width: 700px) 85vw, 460px"
+            width="1689"
+            height="931"
+            alt="A smiling brain holds a pencil beside a message saying You’ve got this!"
+          />
         </div>
       </section>
 
-      <section class="cards" aria-label="Choose a paper">
-        <a class="card" href="./p1/">
-          <span class="code">P1</span>
-          <h2>Pure Math 1</h2>
-          <p>Algebra, functions, coordinate geometry, calculus, and core pure practice.</p>
-          <span class="status"></span>
-        </a>
-        <a class="card" href="./p3/">
-          <span class="code">P3</span>
-          <h2>Pure Math 3</h2>
-          <p>Advanced pure topics with harder algebra, calculus, vectors, and complex numbers.</p>
-          <span class="status"></span>
-        </a>
-        <a class="card" href="./p4/">
-          <span class="code">P4</span>
-          <h2>Mechanics</h2>
-          <p>Forces, motion, energy, momentum, and modelling physical situations.</p>
-          <span class="status"></span>
-        </a>
-        <a class="card" href="./p5/">
-          <span class="code">P5</span>
-          <h2>Statistics</h2>
-          <p>Probability, distributions, hypothesis testing, and data interpretation.</p>
-          <span class="status"></span>
-        </a>
-        <a class="card" href="./proof-court/">
-          <span class="code">Proof</span>
-          <h2>Court of Proof</h2>
-          <p>Investigate claims, assemble mathematical arguments, and earn a verdict from the judge.</p>
-          <span class="status">Enter the courtroom</span>
-        </a>
+      <section class="catalog" id="topics" aria-labelledby="library-title">
+        <div class="section-head">
+          <div>
+            <p class="overline">CAIE 9709 / Past papers</p>
+            <h2 id="library-title">Choose a course</h2>
+          </div>
+          <span class="summary">Cambridge 9709 · Four courses</span>
+        </div>
+        <nav class="courses" aria-label="Choose a course">
+          <a href="./p1/"><b>P1</b> Pure Mathematics 1</a
+          ><a href="./p3/"><b>P3</b> Pure Mathematics 3</a
+          ><a href="./p4/"><b>P4</b> Mechanics</a
+          ><a href="./p5/"><b>P5</b> Probability &amp; Statistics 1</a>
+        </nav>
+        <div class="extra">
+          <a href="./p1/?q=caie-9709-2021-s-11-q03"
+            >Try a question with step-by-step marking →</a
+          >
+        </div>
       </section>
     </main>
+    <footer>
+      <div class="wrap foot">
+        <p>
+          <span class="quote-mark" aria-hidden="true">“</span
+          ><span id="quote">One clean step at a time.</span>
+        </p>
+        <a href="mailto:brooker@rdfzcygj.cn">Contact</a>
+      </div>
+    </footer>
+    <script>
+      "use strict";
+      const quotes = [
+        "Pressure means you are in the game.",
+        "Hard questions make strong mathematicians.",
+        "Earn the calm by doing the reps.",
+        "The exam is not bigger than your preparation.",
+        "One clean step at a time.",
+        "Steady practice turns nerves into focus.",
+        "Show your method. Trust your training.",
+        "Make the hard thing familiar.",
+      ];
+      document.getElementById("quote").textContent =
+        quotes[Math.floor(Math.random() * quotes.length)];
+
+      // Retain incoming phase-one question links.
+      if (
+        ["q", "paper", "topic", "difficulty", "marks"].some((key) =>
+          new URLSearchParams(location.search).has(key),
+        )
+      ) {
+        location.replace("./p1/" + location.search + location.hash);
+      }
+    </script>
   </body>
 </html>

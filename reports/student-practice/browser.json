@@ -1,0 +1,39 @@
+{
+  "courses": [
+    {
+      "family": "p1",
+      "first": "12autumn09_q01",
+      "score": 6.9,
+      "topics": 8
+    },
+    {
+      "family": "p3",
+      "first": "33autumn12_q01",
+      "score": 6.9,
+      "topics": 9
+    },
+    {
+      "family": "p4",
+      "first": "04summer09_q01",
+      "score": 6.9,
+      "topics": 5
+    },
+    {
+      "family": "p5",
+      "first": "06autumn08_q01",
+      "score": 6.9,
+      "topics": 5
+    }
+  ],
+  "topics": 27,
+  "subtopics": 90,
+  "sizes": [
+    320,
+    390,
+    768,
+    1440
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "writtenRequests": []
+}

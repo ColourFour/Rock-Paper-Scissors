@@ -453,7 +453,9 @@ function populateDifficultySelect() {
   const difficultyOptions = choices.filter(([value]) => difficultyCounts.has(value));
 
   elements.difficultySelect.innerHTML = "";
-  appendCountedOption(elements.difficultySelect, "all", "All difficulties", questions.length);
+  const lowest = difficultyOptions.find(([value]) => value !== "unranked");
+  const start = state.catalog && lowest ? "Start at level " + lowest[0] : "All difficulties";
+  appendCountedOption(elements.difficultySelect, "all", start, questions.length);
   difficultyOptions.forEach(([value, label]) => {
     appendCountedOption(elements.difficultySelect, value, label, difficultyCounts.get(value));
   });
@@ -490,7 +492,11 @@ function resetPool({ randomize = true, requestedId = null, retainCurrent = false
     const index = state.pool.findIndex(q => q.uid === requestedId || q.id === requestedId);
     if (index < 0) {
       state.current = null;
-      renderEmpty("This question is unavailable in the selected filters. Change a filter to continue.");
+      renderEmpty("This question is unavailable in the reviewed selection.");
+      const restart = document.createElement("a");
+      restart.href = "./";
+      restart.textContent = "Start course practice";
+      elements.status.append(" ", restart);
       return;
     }
     state.index = index;
@@ -503,7 +509,7 @@ function showCurrentQuestion() {
   state.solutionVisible = false;
   elements.solution.classList.remove("visible");
   elements.solutionImage.removeAttribute("src");
-  elements.checkSolution.textContent = "Check solution";
+  elements.checkSolution.textContent = "Show mark scheme";
 
   if (!state.pool.length) {
     state.current = null;
@@ -532,24 +538,31 @@ function nextQuestion() {
 }
 
 function randomQuestion() {
-  resetPool({ randomize: true });
+  if (!state.pool.length) return;
+  state.index = (state.index + 1 + Math.floor(Math.random() * Math.max(1,state.pool.length-1))) % state.pool.length;
+  showCurrentQuestion();
 }
 
 function renderQuestion() {
   const question = state.current;
   setNavigationDisabled(false);
   elements.status.hidden = true;
-  elements.card.hidden = false;
-  elements.title.textContent = compactFamilyTitle;
+  elements.card.hidden = !!state.catalog;
+  elements.status.hidden = !state.catalog;
+  elements.title.textContent = familyTitle;
   elements.questionTitle.textContent = `${question.paper} - Question ${question.questionNumber}`;
   if (state.catalog) {
     PracticeCatalog.render(question);
     updateUrlParams();
   } else {
+    document.getElementById("coverage-note").hidden = false;
+    document.getElementById("coverage-note").textContent = "Original question scan";
+    document.getElementById("level-label").textContent = formatDifficultyGroup(difficultyGroupFor(question));
+    PracticeAttempt.show(question, null);
     elements.questionImage.src = question.questionImage;
   }
   elements.checkSolution.disabled = !question.markSchemeImage;
-  elements.checkSolution.textContent = question.markSchemeImage ? "Check solution" : "Mark scheme under review";
+  elements.checkSolution.textContent = question.markSchemeImage ? "Show mark scheme" : "Mark scheme under review";
   elements.questionImage.alt = `${question.paper} question ${question.questionNumber}`;
   elements.currentPaper.textContent = `Paper: ${question.paper}`;
   elements.currentQuestion.textContent = `Question: ${question.questionNumber}`;
@@ -575,7 +588,15 @@ function renderQuestion() {
       elements.currentDifficulty.textContent += " · Whole-question estimate " + question.wholeQuestionStars + "/5";
       elements.currentDifficulty.title = "Teaching estimate for a student who has practised the syllabus.";
     }
-    elements.questionTitle.textContent = `${question.paper} · Question ${question.questionNumber}`;
+    const course = elements.topicSelect.value === "all";
+    const band = formatDifficultyGroup(difficultyGroupFor(question));
+    document.getElementById("level-label").textContent = band + (course ? " · Course estimate" : " · Within selected topic");
+    elements.currentDifficulty.textContent = "Course estimate " + (question.courseScore ?? "unrated") +
+      (question.starTopic ? " · " + formatTopic(question.starTopic) + " rank " + (question.packetRank ?? "unrated") : "");
+    const sitting = /^(\d+)(summer|spring|autumn)(\d+)$/.exec(question.paper);
+    const season = {summer:"June", spring:"March", autumn:"November"};
+    elements.questionTitle.textContent = sitting ? season[sitting[2]] + " 20" + sitting[3] + " · Paper " + sitting[1] + " · Q" + question.questionNumber : question.paper;
+
   }
   refreshCompletion();
   markQuestionSeen(question);
@@ -604,7 +625,7 @@ function toggleSolution() {
     elements.solutionImage.removeAttribute("src");
   }
   elements.solution.classList.toggle("visible", state.solutionVisible);
-  elements.checkSolution.textContent = state.solutionVisible ? "Hide solution" : "Check solution";
+  elements.checkSolution.textContent = state.solutionVisible ? "Hide mark scheme" : "Show mark scheme";
 }
 
 function setNavigationDisabled(disabled) {
@@ -941,7 +962,11 @@ function marksGroupFor(question) {
 }
 
 function difficultyGroupFor(question) {
-  if (question.uid) return question.stars == null ? "unranked" : String(question.stars);
+  if (question.uid) {
+    const scoped = elements.topicSelect.value !== "all";
+    const value = scoped ? (question.starTopic === elements.topicSelect.value ? question.stars : null) : question.wholeQuestionStars;
+    return value == null ? "unranked" : String(value);
+  }
   const percentile = topicDifficultyPercentileFor(question);
   if (!Number.isFinite(percentile)) {
     return "unranked";
@@ -974,7 +999,7 @@ function formatMarksGroup(group) {
 }
 
 function formatDifficultyGroup(group) {
-  if (/^[1-5]$/.test(group)) return `${group}/5 stars in primary topic`;
+  if (/^[1-5]$/.test(group)) return `Level ${group} of 5`;
   const labels = {
     hard: "Hard",
     medium: "Medium",
@@ -1132,6 +1157,12 @@ function compareTopicKeys(a, b) {
 }
 
 function compareQuestion(a, b) {
+  if (a.uid && b.uid) {
+    const scoped = elements.topicSelect.value && elements.topicSelect.value !== "all";
+    const rank = q => scoped ? (q.starTopic === elements.topicSelect.value ? q.packetRank : null) : q.courseScore;
+    const difference = (rank(a) ?? Infinity) - (rank(b) ?? Infinity);
+    return difference || (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
+  }
   return comparePaper(a.paper, b.paper) || compareQuestionNumber(a.questionNumber, b.questionNumber);
 }
 
@@ -1204,10 +1235,14 @@ elements.clearSeen?.addEventListener("click", clearSeenQuestions);
 
 async function loadQuestions() {
   const legacyFilter = ["easy", "medium", "hard"].includes(initialFilters.difficulty);
-  if (window.PracticeCatalog && !window.PRACTICE_DATA_ROOT && !imageAvailabilityPath &&
-      queryFilters.get("legacy") !== "1" && !legacyFilter) {
+  if (window.PracticeCatalog && !window.PRACTICE_DATA_ROOT && !imageAvailabilityPath) {
     const catalog = await PracticeCatalog.load(family);
     if (catalog) {
+      if (legacyFilter || queryFilters.has("legacy")) {
+        const note = document.createElement("p");
+        note.textContent = "This link uses the earlier rating system. Choose a level in the reviewed course.";
+        elements.status.before(note);
+      }
       state.catalog = true;
       state.allQuestions = catalog.sort(compareQuestion);
       return;
@@ -1227,7 +1262,7 @@ async function loadQuestions() {
 
 loadQuestions()
   .then(() => {
-    elements.title.textContent = compactFamilyTitle;
+    elements.title.textContent = familyTitle;
     populatePaperSelect();
     applyInitialFilters();
     loadSeenQuestions();
@@ -1236,7 +1271,11 @@ loadQuestions()
   })
   .catch((error) => {
     const suffix = window.location.protocol === "file:" ? " Run this through GitHub Pages or a local web server, not by opening the file directly." : "";
-    renderEmpty(`${error.message}.${suffix}`);
+    renderEmpty(error.message + suffix);
+    const retry = document.createElement("button");
+    retry.textContent = "Retry loading";
+    retry.onclick = () => location.reload();
+    elements.status.append(" ", retry);
   });
 
 function setFooterQuote() {

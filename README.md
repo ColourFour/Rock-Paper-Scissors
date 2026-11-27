@@ -1,24 +1,7 @@
-# CAIE 9709 Practice Page
+# ColourFour Cambridge mathematics practice
 
-This repository is only the GitHub Pages deployment repo for:
+Open a course to start at the lowest available difficulty. The topic and subtopic menus stay on the practice page. Each part has space for working and an answer. **Check** explains individual marks for the reviewed pilot, and other questions support self-check. Drafts and completion are stored in the browser.
 
-```text
-https://colourfour.github.io/Rock-Paper-Scissors/
-```
+The site covers Pure Mathematics 1 and 3, Mechanics and Probability & Statistics 1. The existing artwork, eight quotes, Court of Proof and daily print history remain available.
 
-The root landing page is preserved in `index.html`. The old extraction pipeline, generated practice app, and generated image exports have been removed from this repo.
-
-The extraction pipeline now lives in the newer `exam-bank` project. Future updates should be copied into this repo from that project's clean static export, not generated here.
-
-## Practice catalogue
-
-The review branch reads the versioned practice manifest and one subject index per visit. The four existing pages support primary and secondary topics, subtopics, marks, packet difficulty and stable question links. Reviewed or eligible native text appears alongside required diagrams. Other questions open as scans.
-
-The landing page and Court of Proof remain available at their original addresses. For generation, compatibility, sample URLs and local browser checks, see [Rebuild notes](REBUILD_NOTES.md).
-
-
-### Multitopic practice
-
-Each question has one permanent ID. The topic selector includes it under each assigned topic, and each topic shows its own subtopics. The card lists the placements and any parts that were identified. A provisional label means the subtopic still needs independent confirmation.
-
-Use **Mark complete** after finishing a question. The same question shows **Completed ✓** in every topic and after reopening the page in the same browser profile. Press the button again to clear it. Today's **Seen** list continues to support PDF export. Difficulty stars refer to the original primary packet.
+This branch is a local review build. The [test report](reports/student-practice.md) gives the exact inputs, coverage, marking limitations and cold-load comparison. [Rebuild notes](REBUILD_NOTES.md) explain the local preview.

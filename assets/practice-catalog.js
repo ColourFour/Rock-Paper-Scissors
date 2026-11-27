@@ -14,18 +14,25 @@ window.PracticeCatalog = (() => {
   let canonicalSubtopics = new Set();
 
   async function load(family) {
-    const manifest = await json("manifest.json", true);
-    if (!manifest) return null;
-    if (manifest.schema !== "caie.practice-site.v1") throw new Error("Unsupported practice catalogue");
-    const data = await json(manifest.families[family].file);
+    const hint = document.getElementById("reader-index");
+    const response = await fetch(hint.href);
+    if (!response.ok) throw new Error("The reviewed course index could not be loaded. Reload to try again.");
+    const data = await response.json();
     paperFiles = data.details;
     canonicalSubtopics = new Set(Object.values(data.subtopicLabels || {}));
     const course = {p1: "p1", p3: "p3", p4: "m1", p5: "s1"}[family];
     const alias = topic => topicAliases[family]?.[`9709_${course}_topic_${topic}`] || topic;
-    return data.rows.map(row => ({
-      uid: row.id, id: row.legacy, paperFamily: family, paper: row.paper,
+    return data.rows.map(row => {
+      const [_, component, season, year] = /^(\d+)(spring|summer|autumn)(\d{2})$/.exec(row.paper);
+      const session = {spring:"m",summer:"s",autumn:"w"}[season];
+      const number = "q" + String(row.n).padStart(2,"0");
+      const prefix = family + "/" + row.paper + "/";
+      return {
+      uid: row.id ?? ["caie","9709","20"+year,session,component,number].join("-"),
+      id: row.legacy ?? row.paper + "_" + number, paperFamily: family, paper: row.paper,
+      courseScore: row.courseScore, packetRank: row.packetRank, pilot: row.pilot,
       questionNumber: row.n, marks: row.marks, stars: row.stars,
-      topic: alias(row.topic), coverage: [...new Set([row.topic, ...row.coverage].map(alias))],
+      topic: alias(row.topic), coverage: [...new Set([row.topic, ...(row.coverage || Object.keys(row.placements))].map(alias))],
       placements: Object.entries(row.placements || {}).map(([topic, skills]) => ({
         topic: alias(topic), skills: Object.entries(skills).map(([id, parts]) => ({
           id, label: data.subtopicLabels[id], parts,
@@ -35,13 +42,14 @@ window.PracticeCatalog = (() => {
       })),
       wholeQuestionStars: row.wholeQuestionStars, taxonomyStatus: row.taxonomyStatus, starTopic: row.starTopic && alias(row.starTopic),
       subtopics: row.subtopics, topicReview: row.topicReview, hasText: row.hasText,
-      hasSchemeText: row.hasSchemeText, questionImage: imageUrl(row.questionImage),
-      markSchemeImage: row.schemeImage ? imageUrl(row.schemeImage) : null,
-    }));
+      hasSchemeText: row.hasSchemeText, questionImage: imageUrl(row.questionImage ?? prefix + "questions/"+number+".png"),
+      markSchemeImage: row.schemeImage === null ? null : imageUrl(row.schemeImage ?? prefix + "mark_scheme/"+number+".png"),
+    };
+    });
   }
 
   async function detail(q) {
-    const file = paperFiles[q.paper].file;
+    const file = paperFiles[q.paper];
     if (!cache.has(file)) {
       cache.set(file, json(file).catch(err => { cache.delete(file); throw err; }));
     }
@@ -89,7 +97,7 @@ window.PracticeCatalog = (() => {
       const p = document.createElement("p");
       const part = data.parts.find(part => part.range?.[0] === boundaries[i - 1]);
       if (part) p.id = "part-" + part.label;
-      appendText(p, chars.slice(boundaries[i - 1], boundaries[i]).join(""), data.math);
+      appendText(p, chars.slice(boundaries[i - 1], boundaries[i]).join("").trim(), data.math);
       if (part) {
         const link = document.createElement("a");
         link.href = "#" + p.id;
@@ -120,21 +128,53 @@ window.PracticeCatalog = (() => {
       if (original.open) showScan();
       else scan.hidden = true;
     };
+    const figure = document.getElementById("reviewed-figure");
+    const gap = document.getElementById("coverage-note");
+    figure.hidden = true;
+    figure.removeAttribute("src");
+    gap.hidden = true;
+    document.getElementById("attempt").hidden = true;
+    let data;
     if (q.hasText) {
       try {
-        const data = await detail(q);
+        data = await detail(q);
         if (state.current !== q) return;
         showText(el, data);
         el.hidden = false;
-        if (location.hash.startsWith("#part-")) {
-          document.getElementById(location.hash.slice(1))?.scrollIntoView({block: "nearest"});
+        if (data.figure) {
+          figure.alt = data.figure.alt;
+          [figure.width, figure.height] = data.figure.size;
+          figure.onerror = () => {
+            if (state.current !== q) return;
+            figure.hidden = true;
+            gap.textContent = "The figure could not load. Use the original question scan.";
+            gap.hidden = false;
+            original.open = true;
+            showScan();
+          };
+          figure.src = root + data.figure.file;
+          figure.hidden = false;
         }
-        if (!data.visual) { original.hidden = false; return; }
       } catch {
         if (state.current !== q) return;
+        data = null;
+        el.hidden = true;
       }
     }
-    showScan();
+    original.hidden = false;
+    if (!data || (data.visual && !data.figure)) {
+      gap.textContent = data ? "The diagram is in the original question scan." :
+        "A verified text version is unavailable. Read the original question scan.";
+      gap.hidden = false;
+      original.open = true;
+      showScan();
+    }
+    PracticeAttempt.show(q, data);
+    elements.status.hidden = true;
+    elements.card.hidden = false;
+    if (location.hash.startsWith("#part-")) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({block:"nearest"});
+    }
   }
 
   async function solution(q) {

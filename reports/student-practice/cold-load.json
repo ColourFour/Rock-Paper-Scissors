@@ -1,0 +1,1361 @@
+{
+  "chromium": "158.0.8127.37",
+  "measurements": [
+    {
+      "device": "desktop",
+      "view": "home",
+      "build": "baseline",
+      "usable_ms": 194,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 19987
+    },
+    {
+      "device": "desktop",
+      "view": "home",
+      "build": "revised",
+      "usable_ms": 156,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 19082
+    },
+    {
+      "device": "desktop",
+      "view": "question",
+      "build": "baseline",
+      "usable_ms": 326,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 5,
+      "transfer_bytes": 33644
+    },
+    {
+      "device": "desktop",
+      "view": "question",
+      "build": "revised",
+      "usable_ms": 293,
+      "cls": 0.0044,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12spring25.69cfe70a0957867b.json",
+          "bytes": 1215
+        }
+      ],
+      "requests": 8,
+      "transfer_bytes": 50299
+    },
+    {
+      "device": "desktop",
+      "view": "journey",
+      "build": "baseline",
+      "usable_ms": 716,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        },
+        {
+          "file": "p1/",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "p1/?topic=all",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 10,
+      "transfer_bytes": 59582
+    },
+    {
+      "device": "desktop",
+      "view": "journey",
+      "build": "revised",
+      "usable_ms": 456,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        },
+        {
+          "file": "p1/",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12autumn09.e962ecdcbc4c2432.json",
+          "bytes": 1389
+        }
+      ],
+      "requests": 11,
+      "transfer_bytes": 69555
+    },
+    {
+      "device": "mobile",
+      "view": "home",
+      "build": "baseline",
+      "usable_ms": 164,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 34229
+    },
+    {
+      "device": "mobile",
+      "view": "home",
+      "build": "revised",
+      "usable_ms": 158,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 33324
+    },
+    {
+      "device": "mobile",
+      "view": "question",
+      "build": "baseline",
+      "usable_ms": 306,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 5,
+      "transfer_bytes": 33644
+    },
+    {
+      "device": "mobile",
+      "view": "question",
+      "build": "revised",
+      "usable_ms": 252,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12spring25.69cfe70a0957867b.json",
+          "bytes": 1215
+        }
+      ],
+      "requests": 8,
+      "transfer_bytes": 50299
+    },
+    {
+      "device": "mobile",
+      "view": "journey",
+      "build": "baseline",
+      "usable_ms": 688,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        },
+        {
+          "file": "p1/",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "p1/?topic=all",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 10,
+      "transfer_bytes": 73824
+    },
+    {
+      "device": "mobile",
+      "view": "journey",
+      "build": "revised",
+      "usable_ms": 469,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        },
+        {
+          "file": "p1/",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12autumn09.e962ecdcbc4c2432.json",
+          "bytes": 1389
+        }
+      ],
+      "requests": 11,
+      "transfer_bytes": 83797
+    },
+    {
+      "device": "desktop",
+      "view": "home",
+      "build": "baseline",
+      "usable_ms": 171,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 19987
+    },
+    {
+      "device": "desktop",
+      "view": "home",
+      "build": "revised",
+      "usable_ms": 151,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 19082
+    },
+    {
+      "device": "desktop",
+      "view": "question",
+      "build": "baseline",
+      "usable_ms": 313,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 5,
+      "transfer_bytes": 33644
+    },
+    {
+      "device": "desktop",
+      "view": "question",
+      "build": "revised",
+      "usable_ms": 261,
+      "cls": 0.0044,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12spring25.69cfe70a0957867b.json",
+          "bytes": 1215
+        }
+      ],
+      "requests": 8,
+      "transfer_bytes": 50299
+    },
+    {
+      "device": "desktop",
+      "view": "journey",
+      "build": "baseline",
+      "usable_ms": 665,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        },
+        {
+          "file": "p1/",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "p1/?topic=all",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 10,
+      "transfer_bytes": 59582
+    },
+    {
+      "device": "desktop",
+      "view": "journey",
+      "build": "revised",
+      "usable_ms": 475,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        },
+        {
+          "file": "p1/",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12autumn09.e962ecdcbc4c2432.json",
+          "bytes": 1389
+        }
+      ],
+      "requests": 11,
+      "transfer_bytes": 69555
+    },
+    {
+      "device": "mobile",
+      "view": "home",
+      "build": "baseline",
+      "usable_ms": 166,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 34229
+    },
+    {
+      "device": "mobile",
+      "view": "home",
+      "build": "revised",
+      "usable_ms": 169,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 33324
+    },
+    {
+      "device": "mobile",
+      "view": "question",
+      "build": "baseline",
+      "usable_ms": 309,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 5,
+      "transfer_bytes": 33644
+    },
+    {
+      "device": "mobile",
+      "view": "question",
+      "build": "revised",
+      "usable_ms": 277,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12spring25.69cfe70a0957867b.json",
+          "bytes": 1215
+        }
+      ],
+      "requests": 8,
+      "transfer_bytes": 50299
+    },
+    {
+      "device": "mobile",
+      "view": "journey",
+      "build": "baseline",
+      "usable_ms": 730,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        },
+        {
+          "file": "p1/",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "p1/?topic=all",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 10,
+      "transfer_bytes": 73824
+    },
+    {
+      "device": "mobile",
+      "view": "journey",
+      "build": "revised",
+      "usable_ms": 468,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        },
+        {
+          "file": "p1/",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12autumn09.e962ecdcbc4c2432.json",
+          "bytes": 1389
+        }
+      ],
+      "requests": 11,
+      "transfer_bytes": 83797
+    },
+    {
+      "device": "desktop",
+      "view": "home",
+      "build": "baseline",
+      "usable_ms": 163,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 19987
+    },
+    {
+      "device": "desktop",
+      "view": "home",
+      "build": "revised",
+      "usable_ms": 153,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 19082
+    },
+    {
+      "device": "desktop",
+      "view": "question",
+      "build": "baseline",
+      "usable_ms": 298,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 5,
+      "transfer_bytes": 33644
+    },
+    {
+      "device": "desktop",
+      "view": "question",
+      "build": "revised",
+      "usable_ms": 243,
+      "cls": 0.0044,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12spring25.69cfe70a0957867b.json",
+          "bytes": 1215
+        }
+      ],
+      "requests": 8,
+      "transfer_bytes": 50299
+    },
+    {
+      "device": "desktop",
+      "view": "journey",
+      "build": "baseline",
+      "usable_ms": 664,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        },
+        {
+          "file": "p1/",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "p1/?topic=all",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 10,
+      "transfer_bytes": 59582
+    },
+    {
+      "device": "desktop",
+      "view": "journey",
+      "build": "revised",
+      "usable_ms": 431,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-480.webp",
+          "bytes": 13779
+        },
+        {
+          "file": "p1/",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12autumn09.e962ecdcbc4c2432.json",
+          "bytes": 1389
+        }
+      ],
+      "requests": 11,
+      "transfer_bytes": 69555
+    },
+    {
+      "device": "mobile",
+      "view": "home",
+      "build": "baseline",
+      "usable_ms": 160,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 34229
+    },
+    {
+      "device": "mobile",
+      "view": "home",
+      "build": "revised",
+      "usable_ms": 154,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        }
+      ],
+      "requests": 3,
+      "transfer_bytes": 33324
+    },
+    {
+      "device": "mobile",
+      "view": "question",
+      "build": "baseline",
+      "usable_ms": 312,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 5,
+      "transfer_bytes": 33644
+    },
+    {
+      "device": "mobile",
+      "view": "question",
+      "build": "revised",
+      "usable_ms": 250,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "p1/?q=12spring25_q07",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12spring25.69cfe70a0957867b.json",
+          "bytes": 1215
+        }
+      ],
+      "requests": 8,
+      "transfer_bytes": 50299
+    },
+    {
+      "device": "mobile",
+      "view": "journey",
+      "build": "baseline",
+      "usable_ms": 684,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 2899
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        },
+        {
+          "file": "p1/",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "p1/?topic=all",
+          "bytes": 2642
+        },
+        {
+          "file": "assets/practice-page.css?v=2b224ab6ae76",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/practice-page.js?v=39b3e4333ebb",
+          "bytes": 4372
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1.json",
+          "bytes": 12584
+        },
+        {
+          "file": "data/library/4007135d3c35861e630f/p1/12spring25_q07-q.webp",
+          "bytes": 10737
+        }
+      ],
+      "requests": 10,
+      "transfer_bytes": 73824
+    },
+    {
+      "device": "mobile",
+      "view": "journey",
+      "build": "revised",
+      "usable_ms": 461,
+      "cls": 0,
+      "resources": [
+        {
+          "file": "",
+          "bytes": 1994
+        },
+        {
+          "file": "assets/practice-home.css",
+          "bytes": 3309
+        },
+        {
+          "file": "assets/hero-850.webp",
+          "bytes": 28021
+        },
+        {
+          "file": "p1/",
+          "bytes": 2080
+        },
+        {
+          "file": "assets/practice-page.css",
+          "bytes": 3168
+        },
+        {
+          "file": "data/practice-v1/reader-p1.bf754028e81675cf.json",
+          "bytes": 22693
+        },
+        {
+          "file": "assets/marking.js",
+          "bytes": 4232
+        },
+        {
+          "file": "assets/attempt.js",
+          "bytes": 1966
+        },
+        {
+          "file": "assets/practice-catalog.js",
+          "bytes": 3140
+        },
+        {
+          "file": "assets/practice-page.js",
+          "bytes": 11805
+        },
+        {
+          "file": "data/practice-v1/details/12autumn09.e962ecdcbc4c2432.json",
+          "bytes": 1389
+        }
+      ],
+      "requests": 11,
+      "transfer_bytes": 83797
+    }
+  ]
+}

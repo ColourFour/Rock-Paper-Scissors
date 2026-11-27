@@ -1,0 +1,83 @@
+[
+  {
+    "question": "12autumn09_q01",
+    "role": "question",
+    "pdf": "input/pastpapers/9709/2009/question_papers/9709_w09_qp_12.pdf",
+    "catalogue_sha256": "6a14e36e3b726cbd5dcea78f30de620b8d6c7d40e75b3ad03075201e7dfabb04",
+    "inspected_sha256": "e09bc09c5043713c8547c07c93d3228d4c9c46161db415665bcf5fb343950e1e",
+    "pages": [
+      2
+    ]
+  },
+  {
+    "question": "12autumn09_q01",
+    "role": "scheme",
+    "pdf": "input/pastpapers/9709/2009/mark_schemes/9709_w09_ms_12.pdf",
+    "catalogue_sha256": "15a7f9c6db9435dc59fa01800b38bd648c498e0e21b0a09cf0bd2271d431b07c",
+    "inspected_sha256": "f6db3c98307725d69e515ecd853b3dc4121fe74789f484b6f47e5627315706d7",
+    "pages": [
+      4
+    ]
+  },
+  {
+    "question": "11summer21_q03",
+    "role": "question",
+    "pdf": "input/pastpapers/9709/2021/question_papers/9709_s21_qp_11.pdf",
+    "catalogue_sha256": "bb345642aabef499041b4ea077cda8b8217f89031dad3ed7380198e0bec8767d",
+    "inspected_sha256": "bb345642aabef499041b4ea077cda8b8217f89031dad3ed7380198e0bec8767d",
+    "pages": [
+      4
+    ]
+  },
+  {
+    "question": "11summer21_q03",
+    "role": "scheme",
+    "pdf": "input/pastpapers/9709/2021/mark_schemes/9709_s21_ms_11.pdf",
+    "catalogue_sha256": "19d1c29e5b7d4df0173a323c867beee9886d117410529793384242717ca565a1",
+    "inspected_sha256": "19d1c29e5b7d4df0173a323c867beee9886d117410529793384242717ca565a1",
+    "pages": [
+      7
+    ]
+  },
+  {
+    "question": "11summer21_q04",
+    "role": "question",
+    "pdf": "input/pastpapers/9709/2021/question_papers/9709_s21_qp_11.pdf",
+    "catalogue_sha256": "bb345642aabef499041b4ea077cda8b8217f89031dad3ed7380198e0bec8767d",
+    "inspected_sha256": "bb345642aabef499041b4ea077cda8b8217f89031dad3ed7380198e0bec8767d",
+    "pages": [
+      5
+    ]
+  },
+  {
+    "question": "11summer21_q04",
+    "role": "scheme",
+    "pdf": "input/pastpapers/9709/2021/mark_schemes/9709_s21_ms_11.pdf",
+    "catalogue_sha256": "19d1c29e5b7d4df0173a323c867beee9886d117410529793384242717ca565a1",
+    "inspected_sha256": "19d1c29e5b7d4df0173a323c867beee9886d117410529793384242717ca565a1",
+    "pages": [
+      7
+    ]
+  },
+  {
+    "question": "12spring25_q07",
+    "role": "question",
+    "pdf": "input/pastpapers/9709/2025/question_papers/9709_m25_qp_12.pdf",
+    "catalogue_sha256": "214d9431965124ced9c937fbfd99a6b09bef871cbbf17e75510bc1082acd03a3",
+    "inspected_sha256": "214d9431965124ced9c937fbfd99a6b09bef871cbbf17e75510bc1082acd03a3",
+    "pages": [
+      8,
+      9
+    ]
+  },
+  {
+    "question": "12spring25_q07",
+    "role": "scheme",
+    "pdf": "input/pastpapers/9709/2025/mark_schemes/9709_m25_ms_12.pdf",
+    "catalogue_sha256": "aa7ae8a2716abf51c8de7ac7b826a585e453668389e7d61c5c332abc1fb69e3b",
+    "inspected_sha256": "aa7ae8a2716abf51c8de7ac7b826a585e453668389e7d61c5c332abc1fb69e3b",
+    "pages": [
+      14
+    ]
+  }
+]
