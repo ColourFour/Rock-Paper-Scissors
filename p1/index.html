@@ -17,6 +17,9 @@
         <select id="topic-select" aria-label="Choose a topic">
           <option value="all">All topics</option>
         </select>
+        <select id="subtopic-select" aria-label="Choose a subtopic" hidden>
+          <option value="all">All subtopics</option>
+        </select>
         <select id="marks-select" aria-label="Choose a mark total">
           <option value="all">All marks</option>
         </select>
@@ -48,13 +51,16 @@
             <h1 id="question-title">Question</h1>
             <button class="primary" id="check-solution" type="button">Check solution</button>
           </div>
-          <div class="image-wrap">
+          <div id="question-text" class="transcription" hidden></div>
+          <details id="original-scan" hidden><summary>Original question scan</summary></details>
+          <div class="image-wrap" id="question-scan">
             <div class="image-frame">
               <img id="question-image" alt="Question image">
             </div>
           </div>
           <div class="solution" id="solution">
             <p class="solution-label">Mark scheme</p>
+            <details id="scheme-transcript" hidden><summary>Extracted marking text · check against the scan</summary><pre></pre></details>
             <div class="image-wrap">
               <div class="image-frame">
                 <img id="solution-image" alt="Mark scheme image">
@@ -75,6 +81,7 @@
       window.EXAM_TITLE = "Pure Mathematics 1";
       window.EXAM_COMPACT_TITLE = "P1";
     </script>
+    <script src="../assets/practice-catalog.js"></script>
     <script src="../assets/practice-page.js"></script>
   </body>
 </html>

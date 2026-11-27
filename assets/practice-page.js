@@ -17,6 +17,7 @@ const elements = {
   title: document.querySelector("#paper-family-title"),
   paperSelect: document.querySelector("#paper-select"),
   topicSelect: document.querySelector("#topic-select"),
+  subtopicSelect: document.querySelector("#subtopic-select"),
   marksSelect: document.querySelector("#marks-select"),
   difficultySelect: document.querySelector("#difficulty-select"),
   previousQuestion: document.querySelector("#previous-question"),
@@ -294,12 +295,42 @@ function questionsForPaperAndTopicSelection() {
   if (selectedTopic === "all") {
     return questions;
   }
-  return questions.filter((question) => topicKeyFor(question) === selectedTopic);
+  return questions.filter((question) => topicsFor(question).includes(selectedTopic));
+}
+
+function topicsFor(question) {
+  return question.coverage || [topicKeyFor(question)];
+}
+
+function subtopicsFor(question) {
+  return question.subtopics?.length ? question.subtopics : ["Unclassified"];
+}
+
+function questionsForSubtopicSelection() {
+  const pool = questionsForPaperAndTopicSelection();
+  const selected = elements.subtopicSelect?.value || "all";
+  return selected === "all" ? pool : pool.filter(q => subtopicsFor(q).includes(selected));
+}
+
+function populateSubtopics() {
+  const select = elements.subtopicSelect;
+  if (!select || !state.catalog) return;
+  select.hidden = false;
+  const previous = select.value;
+  const pool = questionsForPaperAndTopicSelection();
+  const counts = countBy(pool.flatMap(subtopicsFor), value => value);
+  select.replaceChildren();
+  appendCountedOption(select, "all", "All subtopics", pool.length);
+  for (const [label, count] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
+    appendCountedOption(select, label, label, count);
+  }
+  setSelectValue(select, previous);
+  syncSelectCountLabels(select);
 }
 
 function questionsForSelection() {
   const selectedMarks = elements.marksSelect.value;
-  const questions = questionsForPaperAndTopicSelection();
+  const questions = questionsForSubtopicSelection();
   if (selectedMarks === "all") {
     return questionsForDifficultySelection(questions);
   }
@@ -332,7 +363,7 @@ function populatePaperSelect() {
 function populateTopicSelect() {
   const previousValue = elements.topicSelect.value;
   const questions = questionsForPaperSelection();
-  const topicCounts = countBy(questions, topicKeyFor);
+  const topicCounts = countBy(questions.flatMap(topicsFor), value => value);
   const topics = topicTaxonomyFor(family);
   elements.topicSelect.innerHTML = "";
   appendCountedOption(elements.topicSelect, "all", "All topics", questions.length);
@@ -345,7 +376,7 @@ function populateTopicSelect() {
 
 function populateMarksSelect() {
   const previousValue = elements.marksSelect.value;
-  const questions = questionsForPaperAndTopicSelection();
+  const questions = questionsForSubtopicSelection();
   const markCounts = countBy(questions, marksGroupFor);
   const markValues = [...markCounts.keys()];
   const numericMarks = markValues
@@ -379,17 +410,19 @@ function populateDifficultySelect() {
   }
   const previousValue = elements.difficultySelect.value;
   const selectedMarks = elements.marksSelect.value;
-  let questions = questionsForPaperAndTopicSelection();
+  let questions = questionsForSubtopicSelection();
   if (selectedMarks !== "all") {
     questions = questions.filter((question) => marksGroupFor(question) === selectedMarks);
   }
   const difficultyCounts = countBy(questions, difficultyGroupFor);
-  const difficultyOptions = [
+  const bands = [
     ["hard", "Hard"],
     ["medium", "Medium"],
     ["easy", "Easy"],
     ["unranked", "Unranked"],
-  ].filter(([value]) => difficultyCounts.has(value));
+  ];
+  const choices = state.catalog ? ["1", "2", "3", "4", "5", "unranked"].map(value => [value, formatDifficultyGroup(value)]) : bands;
+  const difficultyOptions = choices.filter(([value]) => difficultyCounts.has(value));
 
   elements.difficultySelect.innerHTML = "";
   appendCountedOption(elements.difficultySelect, "all", "All difficulties", questions.length);
@@ -409,6 +442,7 @@ function refreshDependentFilters({ resetTopic = false, resetMarks = false } = {}
     elements.topicSelect.value = "all";
   }
   populateTopicSelect();
+  populateSubtopics();
   if (resetMarks) {
     elements.marksSelect.value = "all";
   }
@@ -416,7 +450,7 @@ function refreshDependentFilters({ resetTopic = false, resetMarks = false } = {}
   populateDifficultySelect();
 }
 
-function resetPool({ randomize = true } = {}) {
+function resetPool({ randomize = true, requestedId = null } = {}) {
   state.pool = questionsForSelection();
   if (randomize) {
     shuffle(state.pool);
@@ -424,8 +458,17 @@ function resetPool({ randomize = true } = {}) {
     state.pool.sort(compareQuestion);
   }
   state.index = 0;
-  updateUrlParams();
+  if (requestedId && state.catalog) {
+    const index = state.pool.findIndex(q => q.uid === requestedId || q.id === requestedId);
+    if (index < 0) {
+      state.current = null;
+      renderEmpty("This question is unavailable in the selected filters. Change a filter to continue.");
+      return;
+    }
+    state.index = index;
+  }
   showCurrentQuestion();
+  updateUrlParams();
 }
 
 function showCurrentQuestion() {
@@ -471,7 +514,14 @@ function renderQuestion() {
   elements.card.hidden = false;
   elements.title.textContent = compactFamilyTitle;
   elements.questionTitle.textContent = `${question.paper} - Question ${question.questionNumber}`;
-  elements.questionImage.src = question.questionImage;
+  if (state.catalog) {
+    PracticeCatalog.render(question);
+    updateUrlParams();
+  } else {
+    elements.questionImage.src = question.questionImage;
+  }
+  elements.checkSolution.disabled = !question.markSchemeImage;
+  elements.checkSolution.textContent = question.markSchemeImage ? "Check solution" : "Mark scheme under review";
   elements.questionImage.alt = `${question.paper} question ${question.questionNumber}`;
   elements.currentPaper.textContent = `Paper: ${question.paper}`;
   elements.currentQuestion.textContent = `Question: ${question.questionNumber}`;
@@ -479,6 +529,12 @@ function renderQuestion() {
   elements.currentMarks.textContent = `Marks: ${formatMarksGroup(marksGroupFor(question))}`;
   if (elements.currentDifficulty) {
     elements.currentDifficulty.textContent = `Difficulty: ${formatDifficultyGroup(difficultyGroupFor(question))}`;
+  }
+  if (state.catalog) {
+    const coverage = topicsFor(question).map(formatTopic).join(", ");
+    const skills = question.subtopics.join(", ") || "Unclassified";
+    elements.currentTopic.textContent = `Topic: ${coverage}${question.topicReview ? " (review flagged)" : ""} · Subtopic: ${skills}`;
+    elements.questionTitle.textContent = `${question.paper} · Question ${question.questionNumber}`;
   }
   markQuestionSeen(question);
 }
@@ -497,6 +553,7 @@ function toggleSolution() {
   }
   state.solutionVisible = !state.solutionVisible;
   if (state.solutionVisible) {
+    if (state.catalog) PracticeCatalog.solution(state.current);
     elements.solutionImage.src = state.current.markSchemeImage;
     elements.solutionImage.alt = `${state.current.paper} mark scheme for question ${state.current.questionNumber}`;
   } else {
@@ -524,9 +581,7 @@ function localDateStamp(date = new Date()) {
 }
 
 function loadSeenQuestions() {
-  state.seenQuestionIds = readSeenQuestionIds().filter((id) => {
-    return state.allQuestions.some((question) => question.id === id);
-  });
+  state.seenQuestionIds = readSeenQuestionIds();
   updateSeenControls();
 }
 
@@ -564,7 +619,7 @@ function seenQuestions() {
 }
 
 function updateSeenControls() {
-  const count = state.seenQuestionIds.length;
+  const count = seenQuestions().length;
   if (elements.seenCount) {
     elements.seenCount.textContent = `Seen: ${count}`;
   }
@@ -750,7 +805,7 @@ function exportQuestionHtml(question, index) {
     <h3>Question</h3>
     <img src="${escapeHtml(absoluteUrl(question.questionImage))}" alt="${escapeHtml(`${question.paper} question ${question.questionNumber}`)}">
     <h3>Answer / mark scheme</h3>
-    <img src="${escapeHtml(absoluteUrl(question.markSchemeImage))}" alt="${escapeHtml(`${question.paper} mark scheme for question ${question.questionNumber}`)}">
+    ${question.markSchemeImage ? `<img src="${escapeHtml(absoluteUrl(question.markSchemeImage))}" alt="Mark scheme">` : "<p>Mark scheme under review</p>"}
   </article>`;
 }
 
@@ -768,6 +823,7 @@ function escapeHtml(value) {
 }
 
 function topicKeyFor(question) {
+  if (question.uid) return question.topic;
   const route = state.topicRoutes[question.id] || {};
   return forceTopic(route.primary_topic_id || question.topic, question.paperFamily);
 }
@@ -790,6 +846,7 @@ function formatTopic(topic) {
 }
 
 function marksGroupFor(question) {
+  if (question.marks == null) return "miscellaneous";
   const marks = Number(question.marks);
   if (!Number.isFinite(marks)) {
     return "miscellaneous";
@@ -801,6 +858,7 @@ function marksGroupFor(question) {
 }
 
 function difficultyGroupFor(question) {
+  if (question.uid) return question.stars == null ? "unranked" : String(question.stars);
   const percentile = topicDifficultyPercentileFor(question);
   if (!Number.isFinite(percentile)) {
     return "unranked";
@@ -833,6 +891,7 @@ function formatMarksGroup(group) {
 }
 
 function formatDifficultyGroup(group) {
+  if (/^[1-5]$/.test(group)) return `${group}/5 stars in primary topic`;
   const labels = {
     hard: "Hard",
     medium: "Medium",
@@ -872,13 +931,15 @@ function syncSelectCountLabels(select) {
 }
 
 function syncAllSelectCountLabels() {
-  [elements.paperSelect, elements.topicSelect, elements.marksSelect, elements.difficultySelect].forEach(syncSelectCountLabels);
+  [elements.paperSelect, elements.topicSelect, elements.subtopicSelect, elements.marksSelect, elements.difficultySelect].forEach(syncSelectCountLabels);
 }
 
 function applyInitialFilters() {
   setSelectValue(elements.paperSelect, initialFilters.paper);
   refreshDependentFilters();
   setSelectValue(elements.topicSelect, normalizeInitialTopic(initialFilters.topic));
+  populateSubtopics();
+  setSelectValue(elements.subtopicSelect, queryFilters.get("subtopic"));
   populateMarksSelect();
   setSelectValue(elements.marksSelect, normalizeInitialMarks(initialFilters.marks));
   populateDifficultySelect();
@@ -911,6 +972,7 @@ function normalizeInitialDifficulty(value) {
     return "all";
   }
   const normalized = normalizeKey(value);
+  if (state.catalog && /^[1-5]$/.test(value)) return value;
   return ["hard", "medium", "easy", "unranked"].includes(normalized) ? normalized : "all";
 }
 
@@ -924,7 +986,10 @@ function setSelectValue(select, value) {
 }
 
 function updateUrlParams() {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams(window.location.search);
+  params.delete("q");
+  if (state.current?.uid) params.set("q", state.current.uid);
+  setQueryParam(params, "subtopic", elements.subtopicSelect?.value);
   setQueryParam(params, "paper", elements.paperSelect.value);
   setQueryParam(params, "topic", elements.topicSelect.value);
   setQueryParam(params, "marks", elements.marksSelect.value);
@@ -932,13 +997,17 @@ function updateUrlParams() {
     setQueryParam(params, "difficulty", elements.difficultySelect.value);
   }
   const query = params.toString();
-  const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
+  const sameQuestion = new URLSearchParams(window.location.search).get("q") === state.current?.uid;
+  const fragment = sameQuestion ? window.location.hash : "";
+  const nextUrl = window.location.pathname + (query ? "?" + query : "") + fragment;
   window.history.replaceState(null, "", nextUrl);
 }
 
 function setQueryParam(params, key, value) {
   if (value && value !== "all") {
     params.set(key, value);
+  } else {
+    params.delete(key);
   }
 }
 
@@ -1020,10 +1089,16 @@ function shuffle(items) {
 
 elements.paperSelect.addEventListener("change", () => {
   syncAllSelectCountLabels();
+  if (elements.subtopicSelect) elements.subtopicSelect.value = "all";
   refreshDependentFilters({ resetTopic: true, resetMarks: true });
   resetPool({ randomize: false });
 });
+elements.subtopicSelect?.addEventListener("change", () => {
+  refreshDependentFilters({ resetMarks: true });
+  resetPool({ randomize: false });
+});
 elements.topicSelect.addEventListener("change", () => {
+  if (elements.subtopicSelect) elements.subtopicSelect.value = "all";
   syncAllSelectCountLabels();
   refreshDependentFilters({ resetMarks: true });
   resetPool({ randomize: false });
@@ -1044,24 +1119,37 @@ elements.checkSolution.addEventListener("click", toggleSolution);
 elements.exportSeen?.addEventListener("click", exportSeenQuestions);
 elements.clearSeen?.addEventListener("click", clearSeenQuestions);
 
-Promise.all([
-  loadFirstJson([`${dataRoot}/question_bank.json`, `${dataRoot}/json/question_bank.json`]),
-  loadFirstJson([`${dataRoot}/question_bank.topic_routing.v1.json`, `${dataRoot}/json/question_bank.topic_routing.v1.json`], true),
-  imageAvailabilityPath ? loadJson(imageAvailabilityPath, true) : Promise.resolve(null),
-])
-  .then(([bank, topicData, imageAvailability]) => {
-    state.topicRoutes = topicRoutesFrom(topicData);
-    state.imageAvailability = imageAvailability;
-    state.allQuestions = (bank.questions || [])
-      .filter((record) => record.paper_family === family && hasImages(record))
-      .map(normalizeQuestion)
-      .sort(compareQuestion);
+async function loadQuestions() {
+  const legacyFilter = ["easy", "medium", "hard"].includes(initialFilters.difficulty);
+  if (window.PracticeCatalog && !window.PRACTICE_DATA_ROOT && !imageAvailabilityPath &&
+      queryFilters.get("legacy") !== "1" && !legacyFilter) {
+    const catalog = await PracticeCatalog.load(family);
+    if (catalog) {
+      state.catalog = true;
+      state.allQuestions = catalog.sort(compareQuestion);
+      return;
+    }
+    if (queryFilters.has("q")) throw new Error("The index for this question link is unavailable");
+  }
+  const [bank, topicData, imageAvailability] = await Promise.all([
+    loadFirstJson([`${dataRoot}/question_bank.json`, `${dataRoot}/json/question_bank.json`]),
+    loadFirstJson([`${dataRoot}/question_bank.topic_routing.v1.json`, `${dataRoot}/json/question_bank.topic_routing.v1.json`], true),
+    imageAvailabilityPath ? loadJson(imageAvailabilityPath, true) : null,
+  ]);
+  state.topicRoutes = topicRoutesFrom(topicData);
+  state.imageAvailability = imageAvailability;
+  state.allQuestions = (bank.questions || []).filter(record => record.paper_family === family && hasImages(record))
+    .map(normalizeQuestion).sort(compareQuestion);
+}
+
+loadQuestions()
+  .then(() => {
     elements.title.textContent = compactFamilyTitle;
     populatePaperSelect();
     applyInitialFilters();
     loadSeenQuestions();
     setFooterQuote();
-    resetPool({ randomize: false });
+    resetPool({ randomize: false, requestedId: queryFilters.get("q") });
   })
   .catch((error) => {
     const suffix = window.location.protocol === "file:" ? " Run this through GitHub Pages or a local web server, not by opening the file directly." : "";
