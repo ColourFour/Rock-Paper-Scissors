@@ -205,6 +205,89 @@ const quotes = [
 ];
 
 const queryFilters = new URLSearchParams(window.location.search);
+const courseDirectory = document.getElementById("course-directory");
+const startsPractice = !courseDirectory || ["start", "q", "paper", "topic", "subtopic", "marks", "difficulty", "legacy"]
+  .some(key => queryFilters.has(key));
+const directoryStatus = document.getElementById("course-directory-status");
+const topicDirectory = document.getElementById("topic-directory");
+const guide = document.getElementById("course-guide");
+const guideButton = document.getElementById("open-course-guide");
+const guideStorageKey = "colourfour:course-guide:v1";
+const guideSteps = [
+  {
+    title: "1 of 2 · Try a random question",
+    text: "Use the highlighted button to pick a question from the course’s starting level.",
+    target: document.getElementById("course-random"),
+  },
+  {
+    title: "2 of 2 · Practise a topic or subtopic",
+    text: "Choose a topic heading to practise the whole topic, or pick a subtopic below it. On the question page, enter your working and select Check.",
+    target: topicDirectory,
+  },
+];
+let guideStep = 0;
+
+function showGuideStep() {
+  const step = guideSteps[guideStep];
+  guideSteps.forEach(item => item.target.toggleAttribute("data-guided", item === step));
+  document.getElementById("guide-title").textContent = step.title;
+  document.getElementById("guide-description").textContent = step.text;
+  document.getElementById("next-course-guide").textContent = guideStep === 0 ? "Next tip" : "Done";
+  guide.hidden = false;
+  guideButton.setAttribute("aria-expanded", "true");
+}
+
+function dismissGuide() {
+  guide.hidden = true;
+  guideSteps.forEach(item => item.target.removeAttribute("data-guided"));
+  guideButton.setAttribute("aria-expanded", "false");
+  try { localStorage.setItem(guideStorageKey, "seen"); } catch {}
+}
+
+function startCourseDirectory() {
+  const next = document.getElementById("next-course-guide");
+  function finish() {
+    dismissGuide();
+    guideButton.focus();
+  }
+  guideButton.addEventListener("click", () => {
+    if (!guide.hidden) {
+      finish();
+      return;
+    }
+    guideStep = 0;
+    showGuideStep();
+    document.getElementById("guide-title").focus();
+  });
+  next.addEventListener("click", () => {
+    if (guideStep === guideSteps.length - 1) {
+      finish();
+      return;
+    }
+    guideStep++;
+    showGuideStep();
+  });
+  document.getElementById("dismiss-course-guide").addEventListener("click", finish);
+  courseDirectory.addEventListener("click", event => {
+    if (!guide.hidden && event.target.closest("#course-random, #topic-directory a")) dismissGuide();
+  });
+  courseDirectory.hidden = false;
+  let seen = false;
+  try { seen = localStorage.getItem(guideStorageKey) === "seen"; } catch {}
+  if (!seen) showGuideStep();
+}
+
+if (startsPractice) {
+  document.getElementById("practice-view")?.removeAttribute("hidden");
+  document.querySelector(".main-filters").hidden = false;
+  document.getElementById("browse-course")?.removeAttribute("hidden");
+  const skip = document.querySelector(".skip");
+  skip.href = "#question-title";
+  skip.textContent = "Skip to question";
+} else {
+  startCourseDirectory();
+}
+
 const initialFilters = {
   paper: queryFilters.get("paper") || "all",
   topic: queryFilters.get("topic") || "all",
@@ -311,12 +394,57 @@ function topicsFor(question) {
   return question.coverage || [topicKeyFor(question)];
 }
 
-function subtopicsFor(question) {
+function subtopicsFor(question, topic = elements.topicSelect.value) {
   if (!question.placements?.length) return question.subtopics?.length ? question.subtopics : ["Unclassified"];
-  const topic = elements.topicSelect.value;
   const relevant = question.placements.filter(p => topic === "all" || p.topic === topic);
   const labels = relevant.flatMap(p => p.skills.length ? p.skills.map(s => s.label) : ["Unclassified"]);
   return [...new Set(labels)];
+}
+
+function renderCourseDirectory() {
+  const questions = questionsForFamily();
+  const groups = new Map(topicTaxonomyFor(family).map(topic => [topic.key, []]));
+  for (const question of questions) {
+    for (const key of new Set(topicsFor(question))) {
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(question);
+    }
+  }
+  function practiceLink(label, topic, subtopic) {
+    const params = new URLSearchParams({ topic });
+    if (subtopic) params.set("subtopic", subtopic);
+    const link = document.createElement("a");
+    link.href = "?" + params.toString();
+    link.textContent = label;
+    return link;
+  }
+  for (const [topic, matches] of groups) {
+    if (!matches.length) continue;
+    const card = document.createElement("article");
+    card.className = "topic-card";
+    const heading = document.createElement("h3");
+    heading.append(practiceLink(formatTopic(topic), topic));
+    const count = document.createElement("p");
+    count.className = "topic-count";
+    count.textContent = matches.length + (matches.length === 1 ? " question" : " questions");
+    card.append(heading, count);
+    const labels = new Set(matches.flatMap(question => subtopicsFor(question, topic)));
+    if (labels.size) {
+      const list = document.createElement("ul");
+      for (const label of [...labels].sort((a, b) => a.localeCompare(b))) {
+        const item = document.createElement("li");
+        item.append(practiceLink(label, topic, label));
+        list.append(item);
+      }
+      card.append(list);
+    }
+    topicDirectory.append(card);
+  }
+  if (questions.length) {
+    directoryStatus.hidden = true;
+  } else {
+    directoryStatus.textContent = "No reviewed questions are available for this course.";
+  }
 }
 
 function fitsSubtopic(question, label) {
@@ -336,7 +464,7 @@ function populateSubtopics() {
   select.hidden = false;
   const previous = select.value;
   const pool = questionsForPaperAndTopicSelection();
-  const counts = countBy(pool.flatMap(subtopicsFor), value => value);
+  const counts = countBy(pool.flatMap(question => subtopicsFor(question)), value => value);
   // Previously shared question links can use an older skill name.
   const legacy = queryFilters.get("subtopic");
   state.legacySubtopic = null;
@@ -480,7 +608,7 @@ function refreshDependentFilters({ resetTopic = false, resetMarks = false } = {}
   populateDifficultySelect();
 }
 
-function resetPool({ randomize = true, requestedId = null, retainCurrent = false } = {}) {
+function resetPool({ randomize = true, requestedId = null, retainCurrent = false, randomStart = false } = {}) {
   state.pool = questionsForSelection();
   if (randomize) {
     shuffle(state.pool);
@@ -500,6 +628,13 @@ function resetPool({ randomize = true, requestedId = null, retainCurrent = false
       return;
     }
     state.index = index;
+  } else if (randomStart && state.pool.length) {
+    const firstRated = state.pool.find(question => difficultyGroupFor(question) !== "unranked");
+    const startingLevel = firstRated ? difficultyGroupFor(firstRated) : "unranked";
+    const indexes = state.pool.flatMap((question, index) =>
+      difficultyGroupFor(question) === startingLevel ? [index] : []
+    );
+    state.index = indexes[Math.floor(Math.random() * indexes.length)];
   }
   showCurrentQuestion();
   updateUrlParams();
@@ -1096,6 +1231,7 @@ function setSelectValue(select, value) {
 function updateUrlParams() {
   const params = new URLSearchParams(window.location.search);
   params.delete("q");
+  if (state.current?.uid) params.delete("start");
   if (state.current?.uid) params.set("q", state.current.uid);
   setQueryParam(params, "subtopic", elements.subtopicSelect?.value);
   setQueryParam(params, "paper", elements.paperSelect.value);
@@ -1105,7 +1241,8 @@ function updateUrlParams() {
     setQueryParam(params, "difficulty", elements.difficultySelect.value);
   }
   const query = params.toString();
-  const sameQuestion = new URLSearchParams(window.location.search).get("q") === state.current?.uid;
+  const linkedQuestion = new URLSearchParams(window.location.search).get("q");
+  const sameQuestion = linkedQuestion && (linkedQuestion === state.current?.uid || linkedQuestion === state.current?.id);
   const fragment = sameQuestion ? window.location.hash : "";
   const nextUrl = window.location.pathname + (query ? "?" + query : "") + fragment;
   window.history.replaceState(null, "", nextUrl);
@@ -1263,19 +1400,28 @@ async function loadQuestions() {
 loadQuestions()
   .then(() => {
     elements.title.textContent = familyTitle;
+    setFooterQuote();
+    if (!startsPractice) {
+      renderCourseDirectory();
+      return;
+    }
     populatePaperSelect();
     applyInitialFilters();
     loadSeenQuestions();
-    setFooterQuote();
-    resetPool({ randomize: false, requestedId: queryFilters.get("q") });
+    resetPool({
+      randomize: false,
+      requestedId: queryFilters.get("q"),
+      randomStart: queryFilters.get("start") === "random",
+    });
   })
   .catch((error) => {
     const suffix = window.location.protocol === "file:" ? " Run this through GitHub Pages or a local web server, not by opening the file directly." : "";
-    renderEmpty(error.message + suffix);
+    if (startsPractice) renderEmpty(error.message + suffix);
+    else directoryStatus.textContent = error.message + suffix;
     const retry = document.createElement("button");
     retry.textContent = "Retry loading";
     retry.onclick = () => location.reload();
-    elements.status.append(" ", retry);
+    (startsPractice ? elements.status : directoryStatus).append(" ", retry);
   });
 
 function setFooterQuote() {

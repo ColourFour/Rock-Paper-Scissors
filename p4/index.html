@@ -4,16 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Mechanics 1 Practice</title>
-    <link rel="stylesheet" href="../assets/practice-page.css" />
+    <link rel="stylesheet" href="../assets/practice-page.css?v=course-directory-1" />
     <link id="reader-index" rel="preload" as="fetch" crossorigin href="../data/practice-v1/reader-p4.d9292bf3db72acbe.json">
   </head>
   <body>
-    <a href="#question-title" class="skip">Skip to question</a>
+    <a href="#course-title" class="skip">Skip to course content</a>
     <header class="topbar">
       <nav class="nav" aria-label="Practice controls">
         <a class="home" href="../">← Courses</a>
         <div class="title" id="paper-family-title">Mechanics 1</div>
-        <div class="main-filters">
+        <a class="home" id="browse-course" href="./" hidden>Browse topics</a>
+        <div class="main-filters" hidden>
           <label
             >Difficulty<select
               id="difficulty-select"
@@ -43,6 +44,34 @@
     </header>
 
     <main class="shell">
+      <section id="course-directory" aria-labelledby="course-title" hidden>
+        <header class="course-intro">
+          <div>
+            <h1 id="course-title" tabindex="-1">Mechanics</h1>
+            <p>Choose a topic or narrow your practice to a subtopic.</p>
+          </div>
+          <div class="course-actions">
+            <a class="primary course-random" id="course-random" href="?start=random">Go to a random question</a>
+            <button class="secondary" id="open-course-guide" type="button" aria-controls="course-guide" aria-expanded="false">Quick guide</button>
+          </div>
+        </header>
+        <section class="course-guide" id="course-guide" aria-labelledby="guide-title" hidden>
+          <div aria-live="polite">
+            <h2 id="guide-title" tabindex="-1"></h2>
+            <p id="guide-description"></p>
+          </div>
+          <div class="guide-actions">
+            <button class="secondary" id="dismiss-course-guide" type="button">Skip guide</button>
+            <button class="primary" id="next-course-guide" type="button">Next tip</button>
+          </div>
+        </section>
+        <section aria-labelledby="topic-directory-title">
+          <h2 id="topic-directory-title">Topics and subtopics</h2>
+          <p id="course-directory-status" role="status">Loading topics…</p>
+          <div id="topic-directory" class="topic-directory"></div>
+        </section>
+      </section>
+      <div id="practice-view" hidden>
       <details class="more">
         <summary>Paper, marks and practice history</summary>
         <div class="more-filters">
@@ -166,6 +195,7 @@
           Next question
         </button>
       </nav>
+      </div>
     </main>
 
     <footer class="site-footer">
@@ -183,6 +213,6 @@
     <script src="../assets/marking.js"></script>
     <script src="../assets/attempt.js"></script>
     <script src="../assets/practice-catalog.js"></script>
-    <script src="../assets/practice-page.js"></script>
+    <script src="../assets/practice-page.js?v=course-directory-1"></script>
   </body>
 </html>

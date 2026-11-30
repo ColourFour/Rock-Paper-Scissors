@@ -55,15 +55,55 @@ async function keyboardTo(page, selector) {
       );
       await page.goto(base);
       await keyboardTo(page, '.courses a[href="./' + family + '/"]');
+      const directoryStart = urls.length;
+      await page.keyboard.press("Enter");
+      await page.locator("#topic-directory .topic-card").first().waitFor();
+      assert(await page.locator("#course-title").isVisible());
+      assert.equal(await page.locator("#attempt").isVisible(), false);
+      assert(!urls.slice(directoryStart).some(url => /\/(details|step-3)\//.test(url)));
+      if (family === "p1") {
+        assert(await page.locator("#course-random[data-guided]").isVisible());
+        await keyboardTo(page, "#next-course-guide");
+        await page.keyboard.press("Enter");
+        assert(await page.locator("#topic-directory[data-guided]").isVisible());
+        await page.keyboard.press("Enter");
+        assert.equal(await page.locator("#course-guide").isVisible(), false);
+        await page.locator("#open-course-guide").click();
+        assert(await page.locator("#course-random[data-guided]").isVisible());
+        await page.locator("#dismiss-course-guide").click();
+      } else {
+        assert.equal(await page.locator("#course-guide").isVisible(), false);
+      }
+
+      const subtopicLink = page.locator("#topic-directory li a").first();
+      const scope = new URL(await subtopicLink.getAttribute("href"), page.url()).searchParams;
+      await subtopicLink.click();
+      await ready();
+      assert.equal(await page.locator("#topic-select").inputValue(), scope.get("topic"));
+      assert.equal(await page.locator("#subtopic-select").inputValue(), scope.get("subtopic"));
+      await page.getByRole("link", { name: "Browse topics" }).click();
+      await page.locator("#topic-directory .topic-card").first().waitFor();
+      const topicLink = page.locator("#topic-directory h3 a").first();
+      const linkedTopic = new URL(await topicLink.getAttribute("href"), page.url()).searchParams.get("topic");
+      await topicLink.click();
+      await ready();
+      assert.equal(await page.locator("#topic-select").inputValue(), linkedTopic);
+      assert.equal(await page.locator("#subtopic-select").inputValue(), "all");
+      await page.goBack();
+      await page.locator("#topic-directory .topic-card").first().waitFor();
+      await keyboardTo(page, "#course-random");
       await page.keyboard.press("Enter");
       await ready();
-      assert.equal(await page.evaluate(() => state.current.uid), ordered[0].id);
+      assert.equal(await page.evaluate(() => state.current.wholeQuestionStars), 1);
+      const randomOpener = await page.evaluate(() => state.current.id);
       assert.match(
         await page.locator("#difficulty-select option:checked").textContent(),
         /Start at level 1/,
       );
-      assert(await page.locator("#question-text").isVisible());
       if (family === "p1") {
+        await page.goto(base + family + "/?q=" + ordered[0].id);
+        await ready();
+        assert(await page.locator("#question-text").isVisible());
         await page.locator("#working").fill("y=6sqrt(x)-x^2/2+c\n6=12-8+c");
         await page.locator("#final-answer").fill("y=6sqrt(x)-x^2/2+2");
         await page.locator("#attempt button[type=submit]").click();
@@ -120,13 +160,13 @@ async function keyboardTo(page, selector) {
       }
       log.courses.push({
         family,
-        first: ordered[0].legacy,
-        score: ordered[0].courseScore,
+        randomOpener,
         topics: topics.length,
       });
     }
-    await page.goto(base + "p1/?q=12spring25_q07");
+    await page.goto(base + "p1/?q=12spring25_q07#part-a");
     await ready();
+    assert.equal(new URL(page.url()).hash, "#part-a");
     const before = urls.length;
     const wording = await page.locator("#question-text").textContent();
     assert(
@@ -210,6 +250,11 @@ async function keyboardTo(page, selector) {
     );
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 844 });
+      await page.goto(base + "p1/");
+      await page.locator("#topic-directory .topic-card").first().waitFor();
+      const random = await page.locator("#course-random").boundingBox();
+      assert(random && random.y + random.height < 844);
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.goto(base + "p1/?q=12spring25_q07");
       await ready();
       assert(
@@ -237,7 +282,7 @@ async function keyboardTo(page, selector) {
     // Account for every reviewed ID, link and held scheme in the compact runtime.
     for (const [f, entry] of Object.entries(manifest.families)) {
       await page.goto(base + f + "/");
-      await ready();
+      await page.locator("#topic-directory .topic-card").first().waitFor();
       const runtime = await page.evaluate(() =>
         state.allQuestions.map((q) => [
           q.uid,
@@ -262,15 +307,16 @@ async function keyboardTo(page, selector) {
     }
     const missing = await page.evaluate(() => {
       elements.topicSelect.value = "all";
+      const rated = state.allQuestions.find(question => question.courseScore !== null);
       const q = {
-        ...state.current,
+        ...rated,
         uid: "test-unrated",
         courseScore: null,
         wholeQuestionStars: null,
       };
       return [
         difficultyGroupFor(q),
-        [q, state.current].sort(compareQuestion)[1].uid,
+        [q, rated].sort(compareQuestion)[1].uid,
       ];
     });
     assert.deepEqual(missing, ["unranked", "test-unrated"]);

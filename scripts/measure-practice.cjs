@@ -60,7 +60,7 @@ async function measure(browser, build, device, view) {
           home || baseline
             ? img?.complete && img.naturalWidth
             : view === "journey"
-              ? text?.includes("equation of the curve")
+              ? text || document.querySelector("#question-image")?.naturalWidth
               : text?.includes("Hence");
         if (contentReady && controls?.getClientRects().length) {
           requestAnimationFrame(() => {
@@ -83,6 +83,9 @@ async function measure(browser, build, device, view) {
     if (build === "baseline") {
       earlierWindows.push(await page.evaluate(() => window.shifts));
       await page.locator('.extra a[href*="topic=all"]').click();
+    } else {
+      earlierWindows.push(await page.evaluate(() => window.shifts));
+      await page.locator("#course-random").click();
     }
     elapsedBeforeQuestion =
       (await page.evaluate(() => performance.timeOrigin)) - start;
