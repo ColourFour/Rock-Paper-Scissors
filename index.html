@@ -14,7 +14,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23193e36'/%3E%3Ctext x='7' y='30' font-size='30' fill='white'%3Eπ%3C/text%3E%3C/svg%3E"
     />
 
-    <link rel="stylesheet" href="./assets/practice-home.css?v=clean-home-1" />
+    <link rel="stylesheet" href="./assets/practice-home.css?v=clean-home-2" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -68,12 +68,29 @@
     </main>
     <footer>
       <div class="wrap foot">
-        <span class="foot-meta">Cambridge International AS &amp; A Level Mathematics (9709)</span>
+        <p class="foot-quote">
+          <span class="quote-mark" aria-hidden="true">“</span><span id="quote">Pressure is a privilege.</span><span class="quote-mark" aria-hidden="true">”</span>
+        </p>
         <a href="mailto:brooker@rdfzcygj.cn">Contact</a>
       </div>
     </footer>
     <script>
       "use strict";
+      const quotes = [
+        "Pressure is a privilege.",
+        "Pressure means you are in the game.",
+        "Earn the calm by doing the reps.",
+        "The exam is not bigger than your preparation.",
+        "Hard questions make strong mathematicians.",
+        "Show your method. Trust your training.",
+        "Make the hard thing familiar.",
+        "Don’t wish it were easier. Get sharper.",
+        "Big moments belong to the prepared.",
+        "You don’t rise to the exam—you fall to your training.",
+      ];
+      document.getElementById("quote").textContent =
+        quotes[Math.floor(Math.random() * quotes.length)];
+
       // Retain incoming phase-one question links.
       if (
         ["q", "paper", "topic", "difficulty", "marks"].some((key) =>

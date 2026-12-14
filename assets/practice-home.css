@@ -255,15 +255,23 @@ header {
 }
 footer {
   border-top: 1px solid var(--line);
-  background: #f3f5ef;
+  background: #edf1e8;
 }
 .foot {
   padding-block: 18px;
   gap: 16px;
 }
-.foot-meta {
-  font-size: 0.84rem;
-  color: var(--muted);
+.foot-quote {
+  margin: 0;
+  color: var(--ink);
+  font:
+    italic 18px/1.35 Georgia,
+    serif;
+}
+.quote-mark {
+  font-style: normal;
+  color: #8c5925;
+  padding-inline: 1px;
 }
 @media (max-width: 960px) {
   .wrap {

@@ -194,14 +194,16 @@ const topicLabels = Object.fromEntries(
 );
 
 const quotes = [
+  "Pressure is a privilege.",
   "Pressure means you are in the game.",
-  "Hard questions make strong mathematicians.",
   "Earn the calm by doing the reps.",
   "The exam is not bigger than your preparation.",
-  "One clean step at a time.",
-  "Steady practice turns nerves into focus.",
+  "Hard questions make strong mathematicians.",
   "Show your method. Trust your training.",
   "Make the hard thing familiar.",
+  "Don’t wish it were easier. Get sharper.",
+  "Big moments belong to the prepared.",
+  "You don’t rise to the exam—you fall to your training.",
 ];
 
 const queryFilters = new URLSearchParams(window.location.search);
@@ -1427,5 +1429,5 @@ function setFooterQuote() {
   if (!elements.footerQuote) {
     return;
   }
-  elements.footerQuote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+  elements.footerQuote.textContent = `“${quotes[Math.floor(Math.random() * quotes.length)]}”`;
 }
