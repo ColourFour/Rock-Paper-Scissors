@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Statistics 1 Practice</title>
     <link rel="stylesheet" href="../assets/practice-page.css?v=course-directory-1" />
-    <link id="reader-index" rel="preload" as="fetch" crossorigin href="../data/practice-v1/reader-p5.2ea37bedf4007f62.json">
+    <link id="reader-index" rel="preload" as="fetch" crossorigin href="../data/practice-v1/reader-p5.b54bf19aefa4a8dc.json">
   </head>
   <body>
     <a href="#course-title" class="skip">Skip to course content</a>
@@ -143,31 +143,9 @@
               <img id="question-image" alt="Question image" />
             </div>
           </div>
-          <form id="attempt" hidden autocomplete="off">
-            <h2>Your answer</h2>
-            <label id="part-choice" hidden
-              >Answer for
-              <select id="attempt-part"></select
-            ></label>
-            <p id="entry-hint"></p>
-            <label for="working">Working</label>
-            <textarea
-              spellcheck="false"
-              id="working"
-              rows="3"
-              placeholder="Show your steps here"
-            ></textarea>
-            <label for="final-answer">Final answer</label>
-            <input spellcheck="false" id="final-answer" type="text" />
-            <div class="form-actions">
-              <button class="primary" type="submit">Check</button
-              ><small id="storage-note">Working stays in this browser.</small>
-            </div>
-            <section aria-live="polite" id="feedback"></section>
-          </form>
           <div class="scheme-tools">
             <button class="primary" id="check-solution" type="button">
-              Check solution
+              Check
             </button>
           </div>
           <div class="solution" id="solution">
@@ -210,9 +188,7 @@
       window.EXAM_TITLE = "Statistics 1";
       window.EXAM_COMPACT_TITLE = "Stats";
     </script>
-    <script src="../assets/marking.js"></script>
-    <script src="../assets/attempt.js"></script>
-    <script src="../assets/practice-catalog.js"></script>
-    <script src="../assets/practice-page.js?v=course-directory-1"></script>
+    <script src="../assets/practice-catalog.js?v=check-scheme-1"></script>
+    <script src="../assets/practice-page.js?v=check-scheme-1"></script>
   </body>
 </html>

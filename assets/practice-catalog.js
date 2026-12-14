@@ -43,7 +43,7 @@ window.PracticeCatalog = (() => {
       wholeQuestionStars: row.wholeQuestionStars, taxonomyStatus: row.taxonomyStatus, starTopic: row.starTopic && alias(row.starTopic),
       subtopics: row.subtopics, topicReview: row.topicReview, hasText: row.hasText,
       hasSchemeText: row.hasSchemeText, questionImage: imageUrl(row.questionImage ?? prefix + "questions/"+number+".png"),
-      markSchemeImage: row.schemeImage === null ? null : imageUrl(row.schemeImage ?? prefix + "mark_scheme/"+number+".png"),
+      markSchemeImage: imageUrl(row.schemeImage ?? prefix + "mark_scheme/"+number+".png"),
     };
     });
   }
@@ -133,7 +133,6 @@ window.PracticeCatalog = (() => {
     figure.hidden = true;
     figure.removeAttribute("src");
     gap.hidden = true;
-    document.getElementById("attempt").hidden = true;
     let data;
     if (q.hasText) {
       try {
@@ -169,7 +168,6 @@ window.PracticeCatalog = (() => {
       original.open = true;
       showScan();
     }
-    PracticeAttempt.show(q, data);
     elements.status.hidden = true;
     elements.card.hidden = false;
     if (location.hash.startsWith("#part-")) {

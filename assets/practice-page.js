@@ -221,7 +221,7 @@ const guideSteps = [
   },
   {
     title: "2 of 2 · Practise a topic or subtopic",
-    text: "Choose a topic heading to practise the whole topic, or pick a subtopic below it. On the question page, enter your working and select Check.",
+    text: "Choose a topic heading to practise the whole topic, or pick a subtopic below it. On the question page, select Check to reveal the mark scheme.",
     target: topicDirectory,
   },
 ];
@@ -644,7 +644,7 @@ function showCurrentQuestion() {
   state.solutionVisible = false;
   elements.solution.classList.remove("visible");
   elements.solutionImage.removeAttribute("src");
-  elements.checkSolution.textContent = "Show mark scheme";
+  elements.checkSolution.textContent = "Check";
 
   if (!state.pool.length) {
     state.current = null;
@@ -693,11 +693,10 @@ function renderQuestion() {
     document.getElementById("coverage-note").hidden = false;
     document.getElementById("coverage-note").textContent = "Original question scan";
     document.getElementById("level-label").textContent = formatDifficultyGroup(difficultyGroupFor(question));
-    PracticeAttempt.show(question, null);
     elements.questionImage.src = question.questionImage;
   }
-  elements.checkSolution.disabled = !question.markSchemeImage;
-  elements.checkSolution.textContent = question.markSchemeImage ? "Show mark scheme" : "Mark scheme under review";
+  elements.checkSolution.disabled = false;
+  elements.checkSolution.textContent = "Check";
   elements.questionImage.alt = `${question.paper} question ${question.questionNumber}`;
   elements.currentPaper.textContent = `Paper: ${question.paper}`;
   elements.currentQuestion.textContent = `Question: ${question.questionNumber}`;
@@ -760,7 +759,7 @@ function toggleSolution() {
     elements.solutionImage.removeAttribute("src");
   }
   elements.solution.classList.toggle("visible", state.solutionVisible);
-  elements.checkSolution.textContent = state.solutionVisible ? "Hide mark scheme" : "Show mark scheme";
+  elements.checkSolution.textContent = state.solutionVisible ? "Hide mark scheme" : "Check";
 }
 
 function setNavigationDisabled(disabled) {
@@ -1044,7 +1043,7 @@ function exportQuestionHtml(question, index) {
     <h3>Question</h3>
     <img src="${escapeHtml(absoluteUrl(question.questionImage))}" alt="${escapeHtml(`${question.paper} question ${question.questionNumber}`)}">
     <h3>Answer / mark scheme</h3>
-    ${question.markSchemeImage ? `<img src="${escapeHtml(absoluteUrl(question.markSchemeImage))}" alt="Mark scheme">` : "<p>Mark scheme under review</p>"}
+    <img src="${escapeHtml(absoluteUrl(question.markSchemeImage))}" alt="Mark scheme">
   </article>`;
 }
 
