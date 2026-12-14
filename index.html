@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#193e36" />
     <meta
       name="description"
-      content="Practise Cambridge 9709 Mathematics by topic. Try a past-paper question, then open its matching mark scheme."
+      content="Practise Cambridge 9709 Mathematics by topic. Try a past-paper question, then check its matching mark scheme."
     />
     <title>CAIE Math Review</title>
     <link
@@ -14,7 +14,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23193e36'/%3E%3Ctext x='7' y='30' font-size='30' fill='white'%3Eπ%3C/text%3E%3C/svg%3E"
     />
 
-    <link rel="stylesheet" href="./assets/practice-home.css" />
+    <link rel="stylesheet" href="./assets/practice-home.css?v=clean-home-1" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -26,8 +26,7 @@
           >CAIE Math Review</a
         >
         <nav aria-label="Main">
-          <a href="#topics">Choose a course</a
-          ><a href="./proof-court/"
+          <a href="./proof-court/"
             >Court of Proof <span aria-hidden="true">↗</span></a
           >
         </nav>
@@ -41,12 +40,9 @@
           </p>
           <h1 id="hero-heading">Maths <em>practice.</em></h1>
           <p class="intro">
-            Choose your course to start with a foundation question. Change level
-            or explore a topic as you go.
+            Past-paper questions organised by topic and difficulty, paired with
+            official mark schemes.
           </p>
-          <a class="primary" href="#topics"
-            >Choose a course <span aria-hidden="true">↓</span></a
-          >
         </div>
         <div class="art">
           <img
@@ -55,56 +51,29 @@
             sizes="(max-width: 700px) 85vw, 460px"
             width="1689"
             height="931"
-            alt="A smiling brain holds a pencil beside a message saying You’ve got this!"
+            alt="Illustration of a smiling brain holding a pencil with math symbols and books"
           />
         </div>
       </section>
 
       <section class="catalog" id="topics" aria-labelledby="library-title">
-        <div class="section-head">
-          <div>
-            <p class="overline">CAIE 9709 / Past papers</p>
-            <h2 id="library-title">Choose a course</h2>
-          </div>
-          <span class="summary">Cambridge 9709 · Four courses</span>
-        </div>
-        <nav class="courses" aria-label="Choose a course">
-          <a href="./p1/"><b>P1</b> Pure Mathematics 1</a
-          ><a href="./p3/"><b>P3</b> Pure Mathematics 3</a
-          ><a href="./p4/"><b>P4</b> Mechanics</a
-          ><a href="./p5/"><b>P5</b> Probability &amp; Statistics 1</a>
+        <p class="overline" id="library-title">CAIE 9709 / Past papers</p>
+        <nav class="courses" aria-label="Courses">
+          <a href="./p1/"><b>P1</b><span>Pure Mathematics 1</span></a>
+          <a href="./p3/"><b>P3</b><span>Pure Mathematics 3</span></a>
+          <a href="./p4/"><b>P4</b><span>Mechanics</span></a>
+          <a href="./p5/"><b>P5</b><span>Probability &amp; Statistics 1</span></a>
         </nav>
-        <div class="extra">
-          <a href="./p1/?q=caie-9709-2021-s-11-q03"
-            >Try a question with step-by-step marking →</a
-          >
-        </div>
       </section>
     </main>
     <footer>
       <div class="wrap foot">
-        <p>
-          <span class="quote-mark" aria-hidden="true">“</span
-          ><span id="quote">One clean step at a time.</span>
-        </p>
+        <span class="foot-meta">Cambridge International AS &amp; A Level Mathematics (9709)</span>
         <a href="mailto:brooker@rdfzcygj.cn">Contact</a>
       </div>
     </footer>
     <script>
       "use strict";
-      const quotes = [
-        "Pressure means you are in the game.",
-        "Hard questions make strong mathematicians.",
-        "Earn the calm by doing the reps.",
-        "The exam is not bigger than your preparation.",
-        "One clean step at a time.",
-        "Steady practice turns nerves into focus.",
-        "Show your method. Trust your training.",
-        "Make the hard thing familiar.",
-      ];
-      document.getElementById("quote").textContent =
-        quotes[Math.floor(Math.random() * quotes.length)];
-
       // Retain incoming phase-one question links.
       if (
         ["q", "paper", "topic", "difficulty", "marks"].some((key) =>
